@@ -703,17 +703,42 @@
       }
     }
 
+    function sanitizeFirebaseData(val) {
+      if (val === undefined || typeof val === "function") {
+        return null;
+      }
+      if (val === null || typeof val !== "object") {
+        return val;
+      }
+      if (Array.isArray(val)) {
+        return val.map(item => sanitizeFirebaseData(item));
+      }
+      const cleanObj = {};
+      for (const [k, v] of Object.entries(val)) {
+        let safeKey = String(k).replace(/[$#\[\]\/\.]/g, "_").trim();
+        if (!safeKey) safeKey = "_empty";
+        cleanObj[safeKey] = sanitizeFirebaseData(v);
+      }
+      return cleanObj;
+    }
+
     async function pushCloudState() {
       setSyncStatus("Envoi Firebase...");
       try {
+        const payload = JSON.stringify(sanitizeFirebaseData(state));
         const res = await fetch(FIREBASE_URL, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(state)
+          body: payload
         });
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!res.ok) {
+          const errBody = await res.text().catch(() => "");
+          console.error("Firebase PUT error:", res.status, errBody);
+          throw new Error("HTTP " + res.status);
+        }
         setSyncStatus("Partagé Firebase ✓");
-      } catch {
+      } catch (err) {
+        console.error("Firebase push failed:", err);
         setSyncStatus("Local only (hors ligne / VPN)");
       }
     }
