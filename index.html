@@ -90,6 +90,12 @@
       color: var(--muted);
     }
 
+    .sync-status {
+      font-size: 11px;
+      color: var(--gold);
+      margin-top: 3px;
+    }
+
     .top-actions {
       display: flex;
       gap: 8px;
@@ -277,7 +283,6 @@
       font-size: 14px;
     }
 
-    /* Tableau Agenda 6 jours */
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
@@ -337,7 +342,6 @@
       margin: 0;
     }
 
-    /* Modale Logo façon WhatsApp */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -391,6 +395,7 @@
         <div class="title-wrap">
           <h1>PCSI 2</h1>
           <p>Plus loin ensemble</p>
+          <div class="sync-status" id="syncStatus">Synchro locale</div>
         </div>
       </div>
       <div class="top-actions">
@@ -445,10 +450,7 @@
         <span>→</span>
       </button>
 
-      <!-- Dossiers personnalisés ajoutés par l'utilisateur -->
       <div id="customFoldersNav" class="nav-list"></div>
-
-      <!-- POINT 6 : Bouton Ajouter un dossier -->
       <button class="add-folder-btn" id="addCustomFolderBtn">+ Ajouter un dossier</button>
     </div>
 
@@ -465,7 +467,7 @@
       <p class="hint" id="edtEmptyHint">Aucune image EDT chargée pour l'instant.</p>
     </section>
 
-    <!-- VUE COLLE (POINT 5 : Document / Lien + Fichier) -->
+    <!-- VUE COLLE -->
     <section class="panel" id="view-colle">
       <div class="panel-header">
         <h2>Programme de colle (Document)</h2>
@@ -492,7 +494,7 @@
       </div>
     </section>
 
-    <!-- VUE COURS (POINT 3 : Matières + sous-dossiers dynamiques) -->
+    <!-- VUE COURS -->
     <section class="panel" id="view-cours">
       <div class="panel-header">
         <h2>Cours (6 matières)</h2>
@@ -537,7 +539,7 @@
       <button class="btn-gold" id="saveAnnalesBtn">Enregistrer</button>
     </section>
 
-    <!-- VUE AGENDA (POINT 4 : Tableau Lundi à Samedi) -->
+    <!-- VUE AGENDA -->
     <section class="panel" id="view-agenda">
       <div class="panel-header">
         <h2>Agenda (Lundi → Samedi)</h2>
@@ -588,7 +590,7 @@
       <button class="btn-gold" id="saveInfosBtn">Enregistrer</button>
     </section>
 
-    <!-- VUE MENU (POINT 1 & 2 : Changement logo ici, sans réinitialisation) -->
+    <!-- VUE MENU -->
     <section class="panel" id="view-menu">
       <div class="panel-header">
         <h2>Menu & Réglages</h2>
@@ -597,6 +599,7 @@
       <div class="row-actions">
         <button class="btn-gold" id="menuLogoBtn">Changer le logo PCSI 2</button>
         <button id="menuEdtBtn">Changer l'image EDT</button>
+        <button id="refreshCloudBtn">Actualiser depuis Firebase</button>
       </div>
       <hr style="border:none;border-top:1px solid var(--border);width:100%;" />
       <p class="hint">Partager ou sauvegarder vos données pour la classe :</p>
@@ -607,7 +610,7 @@
     </section>
   </div>
 
-  <!-- MODALE LOGO FAÇON WHATSAPP (POINT 1) -->
+  <!-- MODALE LOGO -->
   <div class="modal-backdrop" id="logoModal">
     <div class="modal-top">
       <strong style="color:var(--gold);font-size:16px;">Logo PCSI 2</strong>
@@ -624,6 +627,8 @@
 
   <script>
     const STORAGE_KEY = "pcsi2_espace_classe_v2";
+    const FIREBASE_URL = "https://pcsi-2-default-rtdb.europe-west1.firebasedatabase.app/classe.json";
+
     const MATIERES = [
       "Mathématiques",
       "Physique",
@@ -643,7 +648,6 @@
         fileData: "",
         fileName: ""
       },
-      // Chaque matière contient un tableau de sous-dossiers : [{ id, name, link, note }]
       cours: {
         "Mathématiques": [],
         "Physique": [],
@@ -652,7 +656,6 @@
         "Sciences Industrielles": [],
         "Lettres / Langues": []
       },
-      // Dossiers personnalisés : [{ id, title, subfolders: [{ id, name, link, note }] }]
       customFolders: [],
       annales: ["", ""],
       agenda: {
@@ -662,23 +665,80 @@
       infos: ""
     };
 
-    let state = loadState();
-    let activeDetailContext = null; // { type: 'matiere', key: 'Physique' } ou { type: 'custom', id: '...' }
+    function normalizeState(parsed) {
+      const base = structuredClone(defaultState);
+      if (!parsed || typeof parsed !== "object") return base;
+      const merged = {
+        ...base,
+        ...parsed,
+        colle: { ...base.colle, ...(parsed.colle || {}) },
+        cours: { ...base.cours, ...(parsed.cours || {}) },
+        agenda: { ...base.agenda, ...(parsed.agenda || {}) }
+      };
+      MATIERES.forEach(mat => {
+        if (!Array.isArray(merged.cours[mat])) merged.cours[mat] = [];
+      });
+      if (!Array.isArray(merged.customFolders)) merged.customFolders = [];
+      if (!Array.isArray(merged.annales)) merged.annales = ["", ""];
+      if (!Array.isArray(merged.agenda.s1)) merged.agenda.s1 = ["", "", "", "", "", ""];
+      if (!Array.isArray(merged.agenda.s2)) merged.agenda.s2 = ["", "", "", "", "", ""];
+      return merged;
+    }
 
-    function loadState() {
+    let state = loadLocalState();
+    let activeDetailContext = null;
+
+    function setSyncStatus(text) {
+      const el = document.getElementById("syncStatus");
+      if (el) el.textContent = text;
+    }
+
+    function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(defaultState);
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(defaultState),
-          ...parsed,
-          colle: { ...defaultState.colle, ...(parsed.colle || {}) },
-          cours: { ...defaultState.cours, ...(parsed.cours || {}) },
-          agenda: { ...defaultState.agenda, ...(parsed.agenda || {}) }
-        };
+        return normalizeState(JSON.parse(raw));
       } catch {
         return structuredClone(defaultState);
+      }
+    }
+
+    async function pushCloudState() {
+      setSyncStatus("Envoi Firebase...");
+      try {
+        const res = await fetch(FIREBASE_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        setSyncStatus("Partagé Firebase ✓");
+      } catch {
+        setSyncStatus("Local only (hors ligne / VPN)");
+      }
+    }
+
+    async function pullCloudState(showAlertOnSuccess = false) {
+      setSyncStatus("Synchro Firebase...");
+      try {
+        const res = await fetch(FIREBASE_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (data && typeof data === "object") {
+          state = normalizeState(data);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          render();
+          renderAgendaTables();
+          if (activeDetailContext) renderSubfoldersList();
+          setSyncStatus("Partagé Firebase ✓");
+          if (showAlertOnSuccess) alert("Données de la classe actualisées depuis Firebase !");
+        } else {
+          setSyncStatus("Base vide (prête)");
+          if (showAlertOnSuccess) alert("La base Firebase est encore vide pour l'instant.");
+        }
+      } catch {
+        setSyncStatus("Local only (hors ligne / VPN)");
+        if (showAlertOnSuccess) alert("Impossible de joindre Firebase pour l'instant.");
       }
     }
 
@@ -689,6 +749,7 @@
         alert("Mémoire locale pleine : utilisez un lien web pour les très gros PDF ou une image plus légère.");
       }
       render();
+      pushCloudState();
     }
 
     function showView(viewId) {
@@ -700,7 +761,6 @@
     }
 
     function render() {
-      // Logo
       const logoBtn = document.getElementById("logoBtn");
       const logoModalPreview = document.getElementById("logoModalPreview");
       if (state.logo) {
@@ -711,7 +771,6 @@
         logoModalPreview.textContent = "P2";
       }
 
-      // Programme de colle
       const colleLabel = state.colle.title || state.colle.fileName || state.colle.link || "Aucun document renseigné";
       document.getElementById("collePreview").textContent = colleLabel;
       document.getElementById("colleTitle").value = state.colle.title || "";
@@ -732,7 +791,6 @@
         directDocBtn.style.display = "none";
       }
 
-      // Liste des 6 matières dans la vue Cours
       const matieresDiv = document.getElementById("matieresButtons");
       matieresDiv.innerHTML = "";
       let totalSubfolders = 0;
@@ -754,7 +812,6 @@
       document.getElementById("coursCount").textContent =
         `6 matières • ${totalSubfolders} sous-dossier(s) au total`;
 
-      // Dossiers personnalisés sur l'accueil
       const customNav = document.getElementById("customFoldersNav");
       customNav.innerHTML = "";
       state.customFolders.forEach(folder => {
@@ -763,7 +820,7 @@
         btn.innerHTML = `
           <div>
             <div class="nav-title">${escapeHtml(folder.title)}</div>
-            <div class="nav-sub">${folder.subfolders.length} sous-dossier(s)</div>
+            <div class="nav-sub">${(folder.subfolders || []).length} sous-dossier(s)</div>
           </div>
           <span>→</span>
         `;
@@ -771,12 +828,10 @@
         customNav.append(btn);
       });
 
-      // Annales & Infos
       document.getElementById("annale1").value = state.annales[0] || "";
       document.getElementById("annale2").value = state.annales[1] || "";
       document.getElementById("infosText").value = state.infos || "";
 
-      // EDT
       const edtImg = document.getElementById("edtDisplay");
       const edtHint = document.getElementById("edtEmptyHint");
       if (state.edt) {
@@ -839,6 +894,7 @@
         return state.cours[activeDetailContext.key];
       }
       const folder = state.customFolders.find(f => f.id === activeDetailContext.id);
+      if (folder && !Array.isArray(folder.subfolders)) folder.subfolders = [];
       return folder ? folder.subfolders : [];
     }
 
@@ -920,7 +976,6 @@
       reader.readAsDataURL(file);
     }
 
-    // Navigation principale
     document.querySelectorAll(".nav-card[data-view]").forEach(btn => {
       btn.addEventListener("click", () => {
         if (btn.dataset.view === "agenda") renderAgendaTables();
@@ -943,7 +998,6 @@
     document.getElementById("menuBtn").addEventListener("click", () => showView("menu"));
     document.getElementById("edtBtn").addEventListener("click", () => showView("edt"));
 
-    // Point 1 : Clic sur le logo ouvre la modale façon WhatsApp
     const logoModal = document.getElementById("logoModal");
     document.getElementById("logoBtn").addEventListener("click", () => logoModal.classList.add("open"));
     document.getElementById("closeLogoModalBtn").addEventListener("click", () => logoModal.classList.remove("open"));
@@ -951,12 +1005,12 @@
       if (e.target === logoModal) logoModal.classList.remove("open");
     });
 
-    // Changement Logo & EDT via Menu / EDT
     const logoInput = document.getElementById("logoFileInput");
     const edtInput = document.getElementById("edtFileInput");
     document.getElementById("menuLogoBtn").addEventListener("click", () => logoInput.click());
     document.getElementById("pickEdtBtn").addEventListener("click", () => edtInput.click());
     document.getElementById("menuEdtBtn").addEventListener("click", () => edtInput.click());
+    document.getElementById("refreshCloudBtn").addEventListener("click", () => pullCloudState(true));
 
     logoInput.addEventListener("change", e => {
       readFileAsDataURL(e.target.files[0], dataUrl => {
@@ -972,7 +1026,6 @@
       });
     });
 
-    // Point 5 : Programme de colle (Ouvrir directement le doc ou Modifier)
     document.getElementById("openColleBtn").addEventListener("click", () => {
       const url = state.colle.fileData || state.colle.link;
       if (url) {
@@ -1001,7 +1054,6 @@
       showView(null);
     });
 
-    // Point 3 & 6 : Ajouter un sous-dossier ou un dossier principal
     document.getElementById("addSubfolderBtn").addEventListener("click", () => {
       const name = prompt("Nom du sous-dossier (ex. : Chapitre 1, TD, TP...) :");
       if (!name || !name.trim()) return;
@@ -1034,7 +1086,6 @@
       showView(null);
     });
 
-    // Annales, Agenda, Infos
     document.getElementById("saveAnnalesBtn").addEventListener("click", () => {
       state.annales = [
         document.getElementById("annale1").value.trim(),
@@ -1058,7 +1109,6 @@
       showView(null);
     });
 
-    // Export / Import JSON pour partager à la classe
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -1078,9 +1128,9 @@
       reader.onload = () => {
         try {
           const imported = JSON.parse(reader.result);
-          state = { ...structuredClone(defaultState), ...imported };
+          state = normalizeState(imported);
           saveState();
-          alert("Données PCSI 2 importées avec succès !");
+          alert("Données PCSI 2 importées et synchronisées !");
         } catch {
           alert("Fichier JSON invalide.");
         }
@@ -1090,6 +1140,7 @@
 
     renderAgendaTables();
     render();
+    pullCloudState(false);
   </script>
 </body>
 </html>
