@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCSI 2 — Espace Classe</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0e1626;
+      --card-2: #131e33;
+      --gold: #e0b341;
+      --gold-soft: rgba(224, 179, 65, 0.25);
+      --text: #f3f5f8;
+      --muted: #9aa6bd;
+      --border: rgba(255, 255, 255, 0.12);
+      --danger: #d9534f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: linear-gradient(135deg, #2a210b, #121a2b);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .logo-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.4px;
+    }
+
+    .title-wrap p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button, .link-btn {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover, .link-btn:hover { border-color: var(--gold); }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #111;
+      border-color: var(--gold);
+    }
+
+    .btn-danger {
+      border-color: rgba(217, 83, 79, 0.45);
+      color: #ff8e8b;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .colle-card {
+      background: var(--card);
+      border: 1px solid var(--gold-soft);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .colle-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .colle-preview {
+      margin-top: 4px;
+      font-size: 14px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 280px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .nav-card {
+      width: 100%;
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-card:hover {
+      border-color: var(--gold);
+      background: var(--card-2);
+    }
+
+    .nav-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .nav-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .add-folder-btn {
+      width: 100%;
+      border: 1px dashed var(--gold);
+      background: rgba(224, 179, 65, 0.06);
+      color: var(--gold);
+      padding: 14px;
+      border-radius: 16px;
+      font-size: 14px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel.active { display: flex; }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 17px;
+      color: var(--gold);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input, textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    textarea { min-height: 75px; resize: vertical; }
+
+    .subfolder-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .subfolder-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subfolder-head strong {
+      color: var(--gold);
+      font-size: 14px;
+    }
+
+    /* Tableau Agenda 6 jours */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table.agenda-table {
+      width: 100%;
+      min-width: 580px;
+      border-collapse: collapse;
+      background: var(--bg);
+    }
+
+    .agenda-table th, .agenda-table td {
+      border: 1px solid var(--border);
+      padding: 8px;
+      vertical-align: top;
+      width: 16.66%;
+    }
+
+    .agenda-table th {
+      background: var(--card-2);
+      color: var(--gold);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .agenda-table textarea {
+      min-height: 90px;
+      border: none;
+      padding: 4px;
+      font-size: 13px;
+      background: transparent;
+    }
+
+    .edt-img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: block;
+      max-height: 75vh;
+      object-fit: contain;
+      background: #05080f;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Modale Logo façon WhatsApp */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-top {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-circle-preview {
+      width: min(82vw, 340px);
+      height: min(82vw, 340px);
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      background: linear-gradient(135deg, #2a210b, #121a2b);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: var(--gold);
+      font-size: 56px;
+      font-weight: 800;
+    }
+
+    .modal-circle-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- EN-TÊTE -->
+    <div class="topbar">
+      <div class="brand">
+        <button class="logo-btn" id="logoBtn" title="Afficher le logo PCSI 2">P2</button>
+        <div class="title-wrap">
+          <h1>PCSI 2</h1>
+          <p>Plus loin ensemble</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="menuBtn">MENU</button>
+        <button class="btn-gold" id="edtBtn">EDT</button>
+      </div>
+    </div>
+
+    <!-- PROGRAMME DE COLLE -->
+    <div class="colle-card">
+      <div style="min-width:0;">
+        <div class="colle-label">Programme de colle</div>
+        <div class="colle-preview" id="collePreview">Aucun document renseigné</div>
+      </div>
+      <div class="row-actions">
+        <button class="btn-gold" id="openColleBtn">Ouvrir</button>
+        <button id="editColleBtn">Modifier</button>
+      </div>
+    </div>
+
+    <!-- NAVIGATION PRINCIPALE -->
+    <div class="nav-list" id="homeNav">
+      <button class="nav-card" data-view="cours">
+        <div>
+          <div class="nav-title">COURS</div>
+          <div class="nav-sub" id="coursCount">6 matières • sous-dossiers personnalisables</div>
+        </div>
+        <span>→</span>
+      </button>
+
+      <button class="nav-card" data-view="annales">
+        <div>
+          <div class="nav-title">ANNALES</div>
+          <div class="nav-sub">2 emplacements de liens</div>
+        </div>
+        <span>→</span>
+      </button>
+
+      <button class="nav-card" data-view="agenda">
+        <div>
+          <div class="nav-title">AGENDA</div>
+          <div class="nav-sub">Tableau Lundi → Samedi (2 semaines)</div>
+        </div>
+        <span>→</span>
+      </button>
+
+      <button class="nav-card" data-view="infos">
+        <div>
+          <div class="nav-title">INFOS GÉNÉRALES</div>
+          <div class="nav-sub">Messages & notes utiles</div>
+        </div>
+        <span>→</span>
+      </button>
+
+      <!-- Dossiers personnalisés ajoutés par l'utilisateur -->
+      <div id="customFoldersNav" class="nav-list"></div>
+
+      <!-- POINT 6 : Bouton Ajouter un dossier -->
+      <button class="add-folder-btn" id="addCustomFolderBtn">+ Ajouter un dossier</button>
+    </div>
+
+    <!-- VUE EDT -->
+    <section class="panel" id="view-edt">
+      <div class="panel-header">
+        <h2>Emploi du temps (EDT)</h2>
+        <button data-back>Retour</button>
+      </div>
+      <div class="row-actions">
+        <button class="btn-gold" id="pickEdtBtn">Importer / Changer l'image EDT</button>
+      </div>
+      <img id="edtDisplay" class="edt-img" alt="Emploi du temps PCSI 2" style="display:none;" />
+      <p class="hint" id="edtEmptyHint">Aucune image EDT chargée pour l'instant.</p>
+    </section>
+
+    <!-- VUE COLLE (POINT 5 : Document / Lien + Fichier) -->
+    <section class="panel" id="view-colle">
+      <div class="panel-header">
+        <h2>Programme de colle (Document)</h2>
+        <button data-back>Retour</button>
+      </div>
+      <div class="field">
+        <label for="colleTitle">Titre du document (ex. Semaine 12)</label>
+        <input id="colleTitle" type="text" placeholder="Ex. : Programme de colle — Semaine 12" />
+      </div>
+      <div class="field">
+        <label for="colleLink">Lien vers le document (Google Drive, PDF en ligne, etc.)</label>
+        <input id="colleLink" type="text" placeholder="https://..." />
+      </div>
+      <div class="field">
+        <label>Ou importer un fichier document / image depuis l'appareil</label>
+        <div class="row-actions">
+          <button id="pickColleFileBtn">Choisir un fichier (PDF, image, doc...)</button>
+          <span class="hint" id="colleFileName">Aucun fichier importé</span>
+        </div>
+      </div>
+      <div class="row-actions">
+        <button class="btn-gold" id="saveColleBtn">Enregistrer</button>
+        <a id="directOpenColleDoc" class="link-btn" href="#" target="_blank" rel="noopener" style="display:none;">Ouvrir le document</a>
+      </div>
+    </section>
+
+    <!-- VUE COURS (POINT 3 : Matières + sous-dossiers dynamiques) -->
+    <section class="panel" id="view-cours">
+      <div class="panel-header">
+        <h2>Cours (6 matières)</h2>
+        <button data-back>Retour</button>
+      </div>
+      <p class="hint">Choisissez une matière pour gérer ses chapitres, TD, TP et liens.</p>
+      <div id="matieresButtons" class="nav-list"></div>
+    </section>
+
+    <!-- VUE DÉTAIL D'UNE MATIÈRE OU D'UN DOSSIER PERSO -->
+    <section class="panel" id="view-folder-detail">
+      <div class="panel-header">
+        <h2 id="folderDetailTitle">Matière</h2>
+        <div class="row-actions">
+          <button class="btn-danger" id="deleteCustomFolderBtn" style="display:none;">Supprimer le dossier</button>
+          <button id="backFromDetailBtn">Retour</button>
+        </div>
+      </div>
+
+      <div class="row-actions">
+        <button class="btn-gold" id="addSubfolderBtn">+ Ajouter un sous-dossier</button>
+      </div>
+      <p class="hint">Exemples : Chapitre 1, TD, TP, Fiches de révision...</p>
+
+      <div id="subfoldersContainer"></div>
+    </section>
+
+    <!-- VUE ANNALES -->
+    <section class="panel" id="view-annales">
+      <div class="panel-header">
+        <h2>Annales</h2>
+        <button data-back>Retour</button>
+      </div>
+      <div class="field">
+        <label for="annale1">Lien / Ressource annales 1</label>
+        <input id="annale1" type="text" placeholder="https://..." />
+      </div>
+      <div class="field">
+        <label for="annale2">Lien / Ressource annales 2</label>
+        <input id="annale2" type="text" placeholder="https://..." />
+      </div>
+      <button class="btn-gold" id="saveAnnalesBtn">Enregistrer</button>
+    </section>
+
+    <!-- VUE AGENDA (POINT 4 : Tableau Lundi à Samedi) -->
+    <section class="panel" id="view-agenda">
+      <div class="panel-header">
+        <h2>Agenda (Lundi → Samedi)</h2>
+        <button data-back>Retour</button>
+      </div>
+
+      <strong style="color:var(--gold);font-size:14px;">Semaine 1</strong>
+      <div class="table-wrap">
+        <table class="agenda-table">
+          <thead>
+            <tr>
+              <th>Lundi</th><th>Mardi</th><th>Mercredi</th><th>Jeudi</th><th>Vendredi</th><th>Samedi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="agendaRow1"></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <strong style="color:var(--gold);font-size:14px;">Semaine 2</strong>
+      <div class="table-wrap">
+        <table class="agenda-table">
+          <thead>
+            <tr>
+              <th>Lundi</th><th>Mardi</th><th>Mercredi</th><th>Jeudi</th><th>Vendredi</th><th>Samedi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="agendaRow2"></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <button class="btn-gold" id="saveAgendaBtn">Enregistrer l'agenda</button>
+    </section>
+
+    <!-- VUE INFOS -->
+    <section class="panel" id="view-infos">
+      <div class="panel-header">
+        <h2>Infos générales</h2>
+        <button data-back>Retour</button>
+      </div>
+      <div class="field">
+        <label for="infosText">Informations de la classe</label>
+        <textarea id="infosText" placeholder="Salles, consignes, infos pratiques..."></textarea>
+      </div>
+      <button class="btn-gold" id="saveInfosBtn">Enregistrer</button>
+    </section>
+
+    <!-- VUE MENU (POINT 1 & 2 : Changement logo ici, sans réinitialisation) -->
+    <section class="panel" id="view-menu">
+      <div class="panel-header">
+        <h2>Menu & Réglages</h2>
+        <button data-back>Retour</button>
+      </div>
+      <div class="row-actions">
+        <button class="btn-gold" id="menuLogoBtn">Changer le logo PCSI 2</button>
+        <button id="menuEdtBtn">Changer l'image EDT</button>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border);width:100%;" />
+      <p class="hint">Partager ou sauvegarder vos données pour la classe :</p>
+      <div class="row-actions">
+        <button id="exportJsonBtn">Exporter mes données (.json)</button>
+        <button id="importJsonBtn">Importer des données (.json)</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODALE LOGO FAÇON WHATSAPP (POINT 1) -->
+  <div class="modal-backdrop" id="logoModal">
+    <div class="modal-top">
+      <strong style="color:var(--gold);font-size:16px;">Logo PCSI 2</strong>
+      <button id="closeLogoModalBtn">Fermer</button>
+    </div>
+    <div class="modal-circle-preview" id="logoModalPreview">P2</div>
+  </div>
+
+  <!-- INPUTS FICHIERS CACHÉS -->
+  <input type="file" id="logoFileInput" accept="image/*" style="display:none;" />
+  <input type="file" id="edtFileInput" accept="image/*" style="display:none;" />
+  <input type="file" id="colleFileInput" accept="*/*" style="display:none;" />
+  <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
+
+  <script>
+    const STORAGE_KEY = "pcsi2_espace_classe_v2";
+    const MATIERES = [
+      "Mathématiques",
+      "Physique",
+      "Chimie",
+      "Informatique",
+      "Sciences Industrielles",
+      "Lettres / Langues"
+    ];
+    const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+
+    const defaultState = {
+      logo: "",
+      edt: "",
+      colle: {
+        title: "",
+        link: "",
+        fileData: "",
+        fileName: ""
+      },
+      // Chaque matière contient un tableau de sous-dossiers : [{ id, name, link, note }]
+      cours: {
+        "Mathématiques": [],
+        "Physique": [],
+        "Chimie": [],
+        "Informatique": [],
+        "Sciences Industrielles": [],
+        "Lettres / Langues": []
+      },
+      // Dossiers personnalisés : [{ id, title, subfolders: [{ id, name, link, note }] }]
+      customFolders: [],
+      annales: ["", ""],
+      agenda: {
+        s1: ["", "", "", "", "", ""],
+        s2: ["", "", "", "", "", ""]
+      },
+      infos: ""
+    };
+
+    let state = loadState();
+    let activeDetailContext = null; // { type: 'matiere', key: 'Physique' } ou { type: 'custom', id: '...' }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          colle: { ...defaultState.colle, ...(parsed.colle || {}) },
+          cours: { ...defaultState.cours, ...(parsed.cours || {}) },
+          agenda: { ...defaultState.agenda, ...(parsed.agenda || {}) }
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        alert("Mémoire locale pleine : utilisez un lien web pour les très gros PDF ou une image plus légère.");
+      }
+      render();
+    }
+
+    function showView(viewId) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      if (viewId) {
+        const el = document.getElementById("view-" + viewId);
+        if (el) el.classList.add("active");
+      }
+    }
+
+    function render() {
+      // Logo
+      const logoBtn = document.getElementById("logoBtn");
+      const logoModalPreview = document.getElementById("logoModalPreview");
+      if (state.logo) {
+        logoBtn.innerHTML = `<img src="${state.logo}" alt="Logo PCSI 2" />`;
+        logoModalPreview.innerHTML = `<img src="${state.logo}" alt="Logo PCSI 2" />`;
+      } else {
+        logoBtn.textContent = "P2";
+        logoModalPreview.textContent = "P2";
+      }
+
+      // Programme de colle
+      const colleLabel = state.colle.title || state.colle.fileName || state.colle.link || "Aucun document renseigné";
+      document.getElementById("collePreview").textContent = colleLabel;
+      document.getElementById("colleTitle").value = state.colle.title || "";
+      document.getElementById("colleLink").value = state.colle.link || "";
+      document.getElementById("colleFileName").textContent = state.colle.fileName || "Aucun fichier importé";
+
+      const directDocBtn = document.getElementById("directOpenColleDoc");
+      const docUrl = state.colle.fileData || state.colle.link;
+      if (docUrl) {
+        directDocBtn.href = docUrl;
+        if (state.colle.fileData && state.colle.fileName) {
+          directDocBtn.setAttribute("download", state.colle.fileName);
+        } else {
+          directDocBtn.removeAttribute("download");
+        }
+        directDocBtn.style.display = "inline-flex";
+      } else {
+        directDocBtn.style.display = "none";
+      }
+
+      // Liste des 6 matières dans la vue Cours
+      const matieresDiv = document.getElementById("matieresButtons");
+      matieresDiv.innerHTML = "";
+      let totalSubfolders = 0;
+      MATIERES.forEach(mat => {
+        const list = state.cours[mat] || [];
+        totalSubfolders += list.length;
+        const btn = document.createElement("button");
+        btn.className = "nav-card";
+        btn.innerHTML = `
+          <div>
+            <div class="nav-title">${mat}</div>
+            <div class="nav-sub">${list.length} sous-dossier(s)</div>
+          </div>
+          <span>→</span>
+        `;
+        btn.addEventListener("click", () => openFolderDetail({ type: "matiere", key: mat }));
+        matieresDiv.append(btn);
+      });
+      document.getElementById("coursCount").textContent =
+        `6 matières • ${totalSubfolders} sous-dossier(s) au total`;
+
+      // Dossiers personnalisés sur l'accueil
+      const customNav = document.getElementById("customFoldersNav");
+      customNav.innerHTML = "";
+      state.customFolders.forEach(folder => {
+        const btn = document.createElement("button");
+        btn.className = "nav-card";
+        btn.innerHTML = `
+          <div>
+            <div class="nav-title">${escapeHtml(folder.title)}</div>
+            <div class="nav-sub">${folder.subfolders.length} sous-dossier(s)</div>
+          </div>
+          <span>→</span>
+        `;
+        btn.addEventListener("click", () => openFolderDetail({ type: "custom", id: folder.id }));
+        customNav.append(btn);
+      });
+
+      // Annales & Infos
+      document.getElementById("annale1").value = state.annales[0] || "";
+      document.getElementById("annale2").value = state.annales[1] || "";
+      document.getElementById("infosText").value = state.infos || "";
+
+      // EDT
+      const edtImg = document.getElementById("edtDisplay");
+      const edtHint = document.getElementById("edtEmptyHint");
+      if (state.edt) {
+        edtImg.src = state.edt;
+        edtImg.style.display = "block";
+        edtHint.style.display = "none";
+      } else {
+        edtImg.style.display = "none";
+        edtHint.style.display = "block";
+      }
+    }
+
+    function renderAgendaTables() {
+      const row1 = document.getElementById("agendaRow1");
+      const row2 = document.getElementById("agendaRow2");
+      row1.innerHTML = "";
+      row2.innerHTML = "";
+
+      JOURS.forEach((jour, idx) => {
+        const td1 = document.createElement("td");
+        const ta1 = document.createElement("textarea");
+        ta1.placeholder = jour + "...";
+        ta1.value = state.agenda.s1[idx] || "";
+        ta1.dataset.week = "s1";
+        ta1.dataset.idx = idx;
+        td1.append(ta1);
+        row1.append(td1);
+
+        const td2 = document.createElement("td");
+        const ta2 = document.createElement("textarea");
+        ta2.placeholder = jour + "...";
+        ta2.value = state.agenda.s2[idx] || "";
+        ta2.dataset.week = "s2";
+        ta2.dataset.idx = idx;
+        td2.append(ta2);
+        row2.append(td2);
+      });
+    }
+
+    function openFolderDetail(ctx) {
+      activeDetailContext = ctx;
+      const delBtn = document.getElementById("deleteCustomFolderBtn");
+      if (ctx.type === "matiere") {
+        document.getElementById("folderDetailTitle").textContent = ctx.key;
+        delBtn.style.display = "none";
+      } else {
+        const folder = state.customFolders.find(f => f.id === ctx.id);
+        if (!folder) return showView(null);
+        document.getElementById("folderDetailTitle").textContent = folder.title;
+        delBtn.style.display = "inline-flex";
+      }
+      renderSubfoldersList();
+      showView("folder-detail");
+    }
+
+    function getActiveSubfoldersArray() {
+      if (!activeDetailContext) return [];
+      if (activeDetailContext.type === "matiere") {
+        if (!state.cours[activeDetailContext.key]) state.cours[activeDetailContext.key] = [];
+        return state.cours[activeDetailContext.key];
+      }
+      const folder = state.customFolders.find(f => f.id === activeDetailContext.id);
+      return folder ? folder.subfolders : [];
+    }
+
+    function renderSubfoldersList() {
+      const container = document.getElementById("subfoldersContainer");
+      const list = getActiveSubfoldersArray();
+      container.innerHTML = "";
+
+      if (list.length === 0) {
+        container.innerHTML = `<p class="hint">Aucun sous-dossier pour l'instant. Cliquez sur « + Ajouter un sous-dossier ».</p>`;
+        return;
+      }
+
+      list.forEach((sub, index) => {
+        const box = document.createElement("div");
+        box.className = "subfolder-box";
+
+        const head = document.createElement("div");
+        head.className = "subfolder-head";
+        head.innerHTML = `<strong>📁 ${escapeHtml(sub.name)}</strong>`;
+
+        const delSubBtn = document.createElement("button");
+        delSubBtn.className = "btn-danger";
+        delSubBtn.textContent = "Supprimer";
+        delSubBtn.addEventListener("click", () => {
+          list.splice(index, 1);
+          saveState();
+          renderSubfoldersList();
+        });
+        head.append(delSubBtn);
+
+        const linkInput = document.createElement("input");
+        linkInput.type = "text";
+        linkInput.placeholder = "Lien du dossier / Drive / PDF (https://...)";
+        linkInput.value = sub.link || "";
+        linkInput.addEventListener("change", () => {
+          sub.link = linkInput.value.trim();
+          saveState();
+          renderSubfoldersList();
+        });
+
+        const noteInput = document.createElement("input");
+        noteInput.type = "text";
+        noteInput.placeholder = "Note rapide (ex. Chapitre 3, exercices à faire...)";
+        noteInput.value = sub.note || "";
+        noteInput.addEventListener("change", () => {
+          sub.note = noteInput.value;
+          saveState();
+        });
+
+        box.append(head, linkInput, noteInput);
+
+        if (sub.link) {
+          const openLink = document.createElement("a");
+          openLink.className = "link-btn";
+          openLink.href = sub.link;
+          openLink.target = "_blank";
+          openLink.rel = "noopener";
+          openLink.textContent = "Ouvrir le lien →";
+          box.append(openLink);
+        }
+
+        container.append(box);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function readFileAsDataURL(file, callback) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => callback(reader.result, file.name);
+      reader.readAsDataURL(file);
+    }
+
+    // Navigation principale
+    document.querySelectorAll(".nav-card[data-view]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.view === "agenda") renderAgendaTables();
+        showView(btn.dataset.view);
+      });
+    });
+
+    document.querySelectorAll("[data-back]").forEach(btn => {
+      btn.addEventListener("click", () => showView(null));
+    });
+
+    document.getElementById("backFromDetailBtn").addEventListener("click", () => {
+      if (activeDetailContext && activeDetailContext.type === "matiere") {
+        showView("cours");
+      } else {
+        showView(null);
+      }
+    });
+
+    document.getElementById("menuBtn").addEventListener("click", () => showView("menu"));
+    document.getElementById("edtBtn").addEventListener("click", () => showView("edt"));
+
+    // Point 1 : Clic sur le logo ouvre la modale façon WhatsApp
+    const logoModal = document.getElementById("logoModal");
+    document.getElementById("logoBtn").addEventListener("click", () => logoModal.classList.add("open"));
+    document.getElementById("closeLogoModalBtn").addEventListener("click", () => logoModal.classList.remove("open"));
+    logoModal.addEventListener("click", e => {
+      if (e.target === logoModal) logoModal.classList.remove("open");
+    });
+
+    // Changement Logo & EDT via Menu / EDT
+    const logoInput = document.getElementById("logoFileInput");
+    const edtInput = document.getElementById("edtFileInput");
+    document.getElementById("menuLogoBtn").addEventListener("click", () => logoInput.click());
+    document.getElementById("pickEdtBtn").addEventListener("click", () => edtInput.click());
+    document.getElementById("menuEdtBtn").addEventListener("click", () => edtInput.click());
+
+    logoInput.addEventListener("change", e => {
+      readFileAsDataURL(e.target.files[0], dataUrl => {
+        state.logo = dataUrl;
+        saveState();
+      });
+    });
+
+    edtInput.addEventListener("change", e => {
+      readFileAsDataURL(e.target.files[0], dataUrl => {
+        state.edt = dataUrl;
+        saveState();
+      });
+    });
+
+    // Point 5 : Programme de colle (Ouvrir directement le doc ou Modifier)
+    document.getElementById("openColleBtn").addEventListener("click", () => {
+      const url = state.colle.fileData || state.colle.link;
+      if (url) {
+        window.open(url, "_blank", "noopener");
+      } else {
+        showView("colle");
+      }
+    });
+
+    document.getElementById("editColleBtn").addEventListener("click", () => showView("colle"));
+
+    const colleFileInput = document.getElementById("colleFileInput");
+    document.getElementById("pickColleFileBtn").addEventListener("click", () => colleFileInput.click());
+    colleFileInput.addEventListener("change", e => {
+      readFileAsDataURL(e.target.files[0], (dataUrl, name) => {
+        state.colle.fileData = dataUrl;
+        state.colle.fileName = name;
+        document.getElementById("colleFileName").textContent = name;
+      });
+    });
+
+    document.getElementById("saveColleBtn").addEventListener("click", () => {
+      state.colle.title = document.getElementById("colleTitle").value.trim();
+      state.colle.link = document.getElementById("colleLink").value.trim();
+      saveState();
+      showView(null);
+    });
+
+    // Point 3 & 6 : Ajouter un sous-dossier ou un dossier principal
+    document.getElementById("addSubfolderBtn").addEventListener("click", () => {
+      const name = prompt("Nom du sous-dossier (ex. : Chapitre 1, TD, TP...) :");
+      if (!name || !name.trim()) return;
+      const list = getActiveSubfoldersArray();
+      list.push({
+        id: Date.now().toString(),
+        name: name.trim(),
+        link: "",
+        note: ""
+      });
+      saveState();
+      renderSubfoldersList();
+    });
+
+    document.getElementById("addCustomFolderBtn").addEventListener("click", () => {
+      const title = prompt("Nom du nouveau dossier :");
+      if (!title || !title.trim()) return;
+      state.customFolders.push({
+        id: Date.now().toString(),
+        title: title.trim(),
+        subfolders: []
+      });
+      saveState();
+    });
+
+    document.getElementById("deleteCustomFolderBtn").addEventListener("click", () => {
+      if (!activeDetailContext || activeDetailContext.type !== "custom") return;
+      state.customFolders = state.customFolders.filter(f => f.id !== activeDetailContext.id);
+      saveState();
+      showView(null);
+    });
+
+    // Annales, Agenda, Infos
+    document.getElementById("saveAnnalesBtn").addEventListener("click", () => {
+      state.annales = [
+        document.getElementById("annale1").value.trim(),
+        document.getElementById("annale2").value.trim()
+      ];
+      saveState();
+      showView(null);
+    });
+
+    document.getElementById("saveAgendaBtn").addEventListener("click", () => {
+      document.querySelectorAll(".agenda-table textarea").forEach(ta => {
+        state.agenda[ta.dataset.week][Number(ta.dataset.idx)] = ta.value;
+      });
+      saveState();
+      showView(null);
+    });
+
+    document.getElementById("saveInfosBtn").addEventListener("click", () => {
+      state.infos = document.getElementById("infosText").value;
+      saveState();
+      showView(null);
+    });
+
+    // Export / Import JSON pour partager à la classe
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "pcsi2-donnees.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    const jsonInput = document.getElementById("jsonFileInput");
+    document.getElementById("importJsonBtn").addEventListener("click", () => jsonInput.click());
+    jsonInput.addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          state = { ...structuredClone(defaultState), ...imported };
+          saveState();
+          alert("Données PCSI 2 importées avec succès !");
+        } catch {
+          alert("Fichier JSON invalide.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    renderAgendaTables();
+    render();
+  </script>
+</body>
+</html>
