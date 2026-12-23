@@ -318,6 +318,31 @@
       pointer-events: none;
     }
 
+    .agenda-week-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .agenda-week-badge {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--gold);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .agenda-week-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 7px 11px;
+      font-size: 13px;
+      border-color: var(--gold-soft);
+    }
+
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
@@ -477,7 +502,7 @@
       <button class="nav-card" data-view="agenda">
         <div>
           <div class="nav-title">AGENDA</div>
-          <div class="nav-sub">Tableau Lundi → Samedi (2 semaines)</div>
+          <div class="nav-sub" id="agendaSummary">Tableau Lundi → Samedi (2 semaines)</div>
         </div>
         <span>→</span>
       </button>
@@ -595,9 +620,16 @@
     <section class="panel" id="view-agenda">
       <div class="panel-header">
         <h2>Agenda (Lundi → Samedi)</h2>
-        <button data-back>Retour</button>
+        <div class="row-actions">
+          <button id="swapWeeksBtn" title="Mettre la semaine du bas en haut et vice versa">⇅ Inverser haut / bas</button>
+          <button data-back>Retour</button>
+        </div>
       </div>
-      <strong style="color:var(--gold);font-size:14px;">Semaine 1</strong>
+
+      <div class="agenda-week-header">
+        <span class="agenda-week-badge">Bloc haut</span>
+        <input id="agendaLabel1" class="agenda-week-input" type="text" placeholder="Ex. : Semaine du 04/01 au 09/01" />
+      </div>
       <div class="table-wrap">
         <table class="agenda-table">
           <thead>
@@ -606,7 +638,11 @@
           <tbody><tr id="agendaRow1"></tr></tbody>
         </table>
       </div>
-      <strong style="color:var(--gold);font-size:14px;">Semaine 2</strong>
+
+      <div class="agenda-week-header">
+        <span class="agenda-week-badge">Bloc bas</span>
+        <input id="agendaLabel2" class="agenda-week-input" type="text" placeholder="Ex. : Semaine du 11/01 au 16/01" />
+      </div>
       <div class="table-wrap">
         <table class="agenda-table">
           <thead>
@@ -615,6 +651,7 @@
           <tbody><tr id="agendaRow2"></tr></tbody>
         </table>
       </div>
+
       <button class="btn-gold" id="saveAgendaBtn">Enregistrer l'agenda</button>
     </section>
 
@@ -698,7 +735,11 @@
       customFolders: [],
       annales: ["", ""],
       annalesLabels: ["", ""],
-      agenda: { s1: ["", "", "", "", "", ""], s2: ["", "", "", "", "", ""] },
+      agenda: {
+        s1: ["", "", "", "", "", ""],
+        s2: ["", "", "", "", "", ""],
+        labels: ["", ""]
+      },
       infos: "",
       infosLinks: []
     };
@@ -756,6 +797,13 @@
       return null;
     }
 
+    function normalizeWeekArray(arr) {
+      const out = ["", "", "", "", "", ""];
+      if (!Array.isArray(arr)) return out;
+      for (let i = 0; i < 6; i++) out[i] = String(arr[i] || "");
+      return out;
+    }
+
     function normalizeState(parsed) {
       const base = cloneDefault();
       if (!parsed || typeof parsed !== "object") return base;
@@ -779,8 +827,10 @@
       });
       if (!Array.isArray(merged.annales)) merged.annales = ["", ""];
       if (!Array.isArray(merged.annalesLabels)) merged.annalesLabels = ["", ""];
-      if (!Array.isArray(merged.agenda.s1)) merged.agenda.s1 = ["", "", "", "", "", ""];
-      if (!Array.isArray(merged.agenda.s2)) merged.agenda.s2 = ["", "", "", "", "", ""];
+      merged.agenda.s1 = normalizeWeekArray(merged.agenda.s1);
+      merged.agenda.s2 = normalizeWeekArray(merged.agenda.s2);
+      const rawLabels = Array.isArray(merged.agenda.labels) ? merged.agenda.labels : [];
+      merged.agenda.labels = [String(rawLabels[0] || ""), String(rawLabels[1] || "")];
       merged.infosLinks = Array.isArray(parsed.infosLinks)
         ? parsed.infosLinks.map(normalizeLinkItem).filter(Boolean)
         : [];
@@ -1014,6 +1064,10 @@
       document.getElementById("coursCount").textContent =
         `6 matières • ${totalFolders} sous-dossier(s) • ${totalLinks} lien(s)`;
 
+      const l1 = (state.agenda.labels?.[0] || "").trim() || "Semaine 1";
+      const l2 = (state.agenda.labels?.[1] || "").trim() || "Semaine 2";
+      document.getElementById("agendaSummary").textContent = `${l1} / ${l2}`;
+
       const customNav = document.getElementById("customFoldersNav");
       customNav.innerHTML = "";
       state.customFolders.forEach(folder => {
@@ -1115,7 +1169,22 @@
       });
     }
 
+    function readAgendaInputsIntoState() {
+      state.agenda.labels = [
+        document.getElementById("agendaLabel1").value.trim(),
+        document.getElementById("agendaLabel2").value.trim()
+      ];
+      document.querySelectorAll("#view-agenda textarea").forEach(ta => {
+        state.agenda[ta.dataset.week][Number(ta.dataset.day)] = ta.value;
+      });
+    }
+
     function renderAgendaTables() {
+      const inp1 = document.getElementById("agendaLabel1");
+      const inp2 = document.getElementById("agendaLabel2");
+      if (document.activeElement !== inp1) inp1.value = state.agenda.labels?.[0] || "";
+      if (document.activeElement !== inp2) inp2.value = state.agenda.labels?.[1] || "";
+
       ["s1", "s2"].forEach((key, i) => {
         const row = document.getElementById("agendaRow" + (i + 1));
         row.innerHTML = "";
@@ -1238,10 +1307,21 @@
       alert("Annales enregistrées !");
     };
 
+    document.getElementById("swapWeeksBtn").onclick = () => {
+      readAgendaInputsIntoState();
+      const tmpWeek = state.agenda.s1;
+      state.agenda.s1 = state.agenda.s2;
+      state.agenda.s2 = tmpWeek;
+      state.agenda.labels = [
+        state.agenda.labels[1] || "",
+        state.agenda.labels[0] || ""
+      ];
+      saveState();
+      renderAgendaTables();
+    };
+
     document.getElementById("saveAgendaBtn").onclick = () => {
-      document.querySelectorAll("#view-agenda textarea").forEach(ta => {
-        state.agenda[ta.dataset.week][Number(ta.dataset.day)] = ta.value;
-      });
+      readAgendaInputsIntoState();
       saveState();
       alert("Agenda enregistré !");
     };
