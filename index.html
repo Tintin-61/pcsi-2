@@ -383,6 +383,15 @@
       margin: 0;
     }
 
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--gold);
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -483,7 +492,7 @@
       <button class="nav-card" data-view="infos">
         <div>
           <div class="nav-title">INFOS GÉNÉRALES</div>
-          <div class="nav-sub">Messages & notes utiles</div>
+          <div class="nav-sub" id="infosCount">Messages &amp; notes utiles</div>
         </div>
         <span>→</span>
       </button>
@@ -625,12 +634,17 @@
         <label for="infosText">Informations de la classe</label>
         <textarea id="infosText" placeholder="Salles, consignes, infos pratiques..."></textarea>
       </div>
-      <button class="btn-gold" id="saveInfosBtn">Enregistrer</button>
+      <div class="row-actions">
+        <button class="btn-gold" id="saveInfosBtn">Enregistrer le texte</button>
+        <button id="addInfoLinkBtn">+ Ajouter un lien</button>
+      </div>
+      <div class="section-title">Liens utiles</div>
+      <div id="infosLinksContainer"></div>
     </section>
 
     <section class="panel" id="view-menu">
       <div class="panel-header">
-        <h2>Menu & Réglages</h2>
+        <h2>Menu &amp; Réglages</h2>
         <button data-back>Retour</button>
       </div>
       <div class="row-actions">
@@ -692,7 +706,8 @@
       annales: ["", ""],
       annalesLabels: ["", ""],
       agenda: { s1: ["", "", "", "", "", ""], s2: ["", "", "", "", "", ""] },
-      infos: ""
+      infos: "",
+      infosLinks: []
     };
 
     function cloneDefault() {
@@ -704,6 +719,16 @@
       if (!s) return "";
       if (/^(https?:\/\/|mailto:|tel:|data:|blob:)/i.test(s)) return s;
       return "https://" + s;
+    }
+
+    function normalizeLinkItem(lnk) {
+      if (!lnk || typeof lnk !== "object") return null;
+      return {
+        id: lnk.id || "link_" + Math.random().toString(36).slice(2, 8),
+        title: String(lnk.title || lnk.name || "Lien"),
+        url: String(lnk.url || lnk.link || ""),
+        note: String(lnk.note || "")
+      };
     }
 
     function normalizeFolderNode(node, fallbackTitle = "") {
@@ -722,14 +747,8 @@
       });
       const rawLinks = Array.isArray(node.links) ? node.links : [];
       rawLinks.forEach(lnk => {
-        if (lnk && typeof lnk === "object") {
-          out.links.push({
-            id: lnk.id || "link_" + Math.random().toString(36).slice(2, 8),
-            title: String(lnk.title || lnk.name || "Lien"),
-            url: String(lnk.url || lnk.link || ""),
-            note: String(lnk.note || "")
-          });
-        }
+        const item = normalizeLinkItem(lnk);
+        if (item) out.links.push(item);
       });
       return out;
     }
@@ -769,6 +788,9 @@
       if (!Array.isArray(merged.annalesLabels)) merged.annalesLabels = ["", ""];
       if (!Array.isArray(merged.agenda.s1)) merged.agenda.s1 = ["", "", "", "", "", ""];
       if (!Array.isArray(merged.agenda.s2)) merged.agenda.s2 = ["", "", "", "", "", ""];
+      merged.infosLinks = Array.isArray(parsed.infosLinks)
+        ? parsed.infosLinks.map(normalizeLinkItem).filter(Boolean)
+        : [];
       return merged;
     }
 
@@ -930,6 +952,33 @@
       anchorEl.classList.toggle("is-disabled", !url);
     }
 
+    function renderInfosLinks() {
+      const box = document.getElementById("infosLinksContainer");
+      box.innerHTML = "";
+      if (!state.infosLinks.length) {
+        box.innerHTML = '<p class="hint">Aucun lien ajouté pour l\'instant.</p>';
+        return;
+      }
+      state.infosLinks.forEach((lnk, idx) => {
+        const card = document.createElement("div");
+        card.className = "link-card";
+        const safeUrl = normalizeUrl(lnk.url);
+        card.innerHTML = `
+          <strong>${lnk.title || "Lien"}</strong>
+          ${lnk.note ? `<p class="hint">${lnk.note}</p>` : ""}
+          <div class="row-actions">
+            ${safeUrl ? `<a class="link-btn btn-gold" href="${safeUrl}" target="_blank" rel="noopener noreferrer">Ouvrir ↗</a>` : ""}
+            <button class="btn-danger">Supprimer</button>
+          </div>
+        `;
+        card.querySelector(".btn-danger").onclick = () => {
+          state.infosLinks.splice(idx, 1);
+          saveState();
+        };
+        box.appendChild(card);
+      });
+    }
+
     function render() {
       const logoBtn = document.getElementById("logoBtn");
       const logoModalPreview = document.getElementById("logoModalPreview");
@@ -1004,7 +1053,15 @@
       document.getElementById("annale1").value = state.annales[0] || "";
       document.getElementById("annale2Label").value = state.annalesLabels[1] || "";
       document.getElementById("annale2").value = state.annales[1] || "";
-      document.getElementById("infosText").value = state.infos || "";
+
+      const infosTa = document.getElementById("infosText");
+      if (document.activeElement !== infosTa) {
+        infosTa.value = state.infos || "";
+      }
+      const nbInfosLinks = (state.infosLinks || []).length;
+      document.getElementById("infosCount").textContent =
+        nbInfosLinks ? `Messages & notes utiles • ${nbInfosLinks} lien(s)` : "Messages & notes utiles";
+      renderInfosLinks();
 
       if (activeFolderPath && document.getElementById("view-folder-detail").classList.contains("active")) {
         renderFolderDetail();
@@ -1144,6 +1201,16 @@
       if (!url || !url.trim()) return;
       const note = prompt("Note courte (optionnel) :") || "";
       node.links.push({ id: "link_" + Date.now(), title: title.trim(), url: url.trim(), note: note.trim() });
+      saveState();
+    };
+
+    document.getElementById("addInfoLinkBtn").onclick = () => {
+      const title = prompt("Titre du lien :");
+      if (!title || !title.trim()) return;
+      const url = prompt("URL (ex. https://...) :");
+      if (!url || !url.trim()) return;
+      const note = prompt("Note courte (optionnel) :") || "";
+      state.infosLinks.push({ id: "info_link_" + Date.now(), title: title.trim(), url: url.trim(), note: note.trim() });
       saveState();
     };
 
