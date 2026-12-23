@@ -142,6 +142,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .colle-label {
@@ -159,7 +160,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 280px;
+      max-width: 340px;
     }
 
     .nav-list {
@@ -281,6 +282,26 @@
     .subfolder-head strong {
       color: var(--gold);
       font-size: 14px;
+    }
+
+    .annales-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .annale-open-btn {
+      width: 100%;
+      justify-content: space-between;
+      padding: 13px 16px;
+      background: var(--card-2);
+      border-color: var(--gold-soft);
+    }
+
+    .annale-open-btn.is-disabled {
+      opacity: 0.45;
+      pointer-events: none;
     }
 
     .table-wrap {
@@ -429,7 +450,7 @@
       <button class="nav-card" data-view="annales">
         <div>
           <div class="nav-title">ANNALES</div>
-          <div class="nav-sub">2 emplacements de liens</div>
+          <div class="nav-sub">2 accès directs</div>
         </div>
         <span>→</span>
       </button>
@@ -490,7 +511,7 @@
       </div>
       <div class="row-actions">
         <button class="btn-gold" id="saveColleBtn">Enregistrer</button>
-        <a id="directOpenColleDoc" class="link-btn" href="#" target="_blank" rel="noopener" style="display:none;">Ouvrir le document</a>
+        <a id="directOpenColleDoc" class="link-btn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Ouvrir le document</a>
       </div>
     </section>
 
@@ -528,12 +549,32 @@
         <h2>Annales</h2>
         <button data-back>Retour</button>
       </div>
+
+      <div class="annales-links">
+        <a id="openAnnale1" class="link-btn annale-open-btn is-disabled" href="#" target="_blank" rel="noopener noreferrer">
+          <span id="labelAnnale1Text">Annale 1</span>
+          <span>Ouvrir ↗</span>
+        </a>
+        <a id="openAnnale2" class="link-btn annale-open-btn is-disabled" href="#" target="_blank" rel="noopener noreferrer">
+          <span id="labelAnnale2Text">Annale 2</span>
+          <span>Ouvrir ↗</span>
+        </a>
+      </div>
+
       <div class="field">
-        <label for="annale1">Lien / Ressource annales 1</label>
+        <label for="annale1Label">Titre lien 1 (optionnel)</label>
+        <input id="annale1Label" type="text" placeholder="Ex. : Sujets concours" />
+      </div>
+      <div class="field">
+        <label for="annale1">URL annales 1</label>
         <input id="annale1" type="text" placeholder="https://..." />
       </div>
       <div class="field">
-        <label for="annale2">Lien / Ressource annales 2</label>
+        <label for="annale2Label">Titre lien 2 (optionnel)</label>
+        <input id="annale2Label" type="text" placeholder="Ex. : Corrigés / CCP / Mines" />
+      </div>
+      <div class="field">
+        <label for="annale2">URL annales 2</label>
         <input id="annale2" type="text" placeholder="https://..." />
       </div>
       <button class="btn-gold" id="saveAnnalesBtn">Enregistrer</button>
@@ -658,6 +699,7 @@
       },
       customFolders: [],
       annales: ["", ""],
+      annalesLabels: ["", ""],
       agenda: {
         s1: ["", "", "", "", "", ""],
         s2: ["", "", "", "", "", ""]
@@ -665,8 +707,19 @@
       infos: ""
     };
 
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function normalizeUrl(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (/^(https?:\/\/|mailto:|tel:|data:|blob:)/i.test(s)) return s;
+      return "https://" + s;
+    }
+
     function normalizeState(parsed) {
-      const base = structuredClone(defaultState);
+      const base = cloneDefault();
       if (!parsed || typeof parsed !== "object") return base;
       const merged = {
         ...base,
@@ -680,6 +733,7 @@
       });
       if (!Array.isArray(merged.customFolders)) merged.customFolders = [];
       if (!Array.isArray(merged.annales)) merged.annales = ["", ""];
+      if (!Array.isArray(merged.annalesLabels)) merged.annalesLabels = ["", ""];
       if (!Array.isArray(merged.agenda.s1)) merged.agenda.s1 = ["", "", "", "", "", ""];
       if (!Array.isArray(merged.agenda.s2)) merged.agenda.s2 = ["", "", "", "", "", ""];
       return merged;
@@ -687,6 +741,7 @@
 
     let state = loadLocalState();
     let activeDetailContext = null;
+    let pendingColleFile = null;
 
     function setSyncStatus(text) {
       const el = document.getElementById("syncStatus");
@@ -696,23 +751,17 @@
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
+        if (!raw) return cloneDefault();
         return normalizeState(JSON.parse(raw));
       } catch {
-        return structuredClone(defaultState);
+        return cloneDefault();
       }
     }
 
     function sanitizeFirebaseData(val) {
-      if (val === undefined || typeof val === "function") {
-        return null;
-      }
-      if (val === null || typeof val !== "object") {
-        return val;
-      }
-      if (Array.isArray(val)) {
-        return val.map(item => sanitizeFirebaseData(item));
-      }
+      if (val === undefined || typeof val === "function") return null;
+      if (val === null || typeof val !== "object") return val;
+      if (Array.isArray(val)) return val.map(item => sanitizeFirebaseData(item));
       const cleanObj = {};
       for (const [k, v] of Object.entries(val)) {
         let safeKey = String(k).replace(/[$#\[\]\/\.]/g, "_").trim();
@@ -731,11 +780,7 @@
           headers: { "Content-Type": "application/json" },
           body: payload
         });
-        if (!res.ok) {
-          const errBody = await res.text().catch(() => "");
-          console.error("Firebase PUT error:", res.status, errBody);
-          throw new Error("HTTP " + res.status);
-        }
+        if (!res.ok) throw new Error("HTTP " + res.status);
         setSyncStatus("Partagé Firebase ✓");
       } catch (err) {
         console.error("Firebase push failed:", err);
@@ -785,6 +830,46 @@
       }
     }
 
+    function dataUrlToBlobUrl(dataUrl) {
+      const parts = dataUrl.split(",");
+      if (parts.length < 2) return null;
+      const mimeMatch = parts[0].match(/data:([^;]+);base64/);
+      const mime = mimeMatch ? mimeMatch[1] : "application/octet-stream";
+      const binary = atob(parts[1]);
+      const arr = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) arr[i] = binary.charCodeAt(i);
+      return URL.createObjectURL(new Blob([arr], { type: mime }));
+    }
+
+    function openColleDocument() {
+      if (state.colle.fileData) {
+        const blobUrl = dataUrlToBlobUrl(state.colle.fileData);
+        if (blobUrl) {
+          window.open(blobUrl, "_blank", "noopener,noreferrer");
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+          return;
+        }
+      }
+      const url = normalizeUrl(state.colle.link);
+      if (url) {
+        window.open(url, "_blank", "noopener,noreferrer");
+      } else {
+        showView("colle");
+      }
+    }
+
+    function applyAnnaleLink(anchorEl, labelEl, rawUrl, customLabel, fallbackLabel) {
+      const url = normalizeUrl(rawUrl);
+      labelEl.textContent = (customLabel || "").trim() || fallbackLabel;
+      if (url) {
+        anchorEl.href = url;
+        anchorEl.classList.remove("is-disabled");
+      } else {
+        anchorEl.href = "#";
+        anchorEl.classList.add("is-disabled");
+      }
+    }
+
     function render() {
       const logoBtn = document.getElementById("logoBtn");
       const logoModalPreview = document.getElementById("logoModalPreview");
@@ -803,14 +888,9 @@
       document.getElementById("colleFileName").textContent = state.colle.fileName || "Aucun fichier importé";
 
       const directDocBtn = document.getElementById("directOpenColleDoc");
-      const docUrl = state.colle.fileData || state.colle.link;
+      const docUrl = normalizeUrl(state.colle.link) || state.colle.fileData;
       if (docUrl) {
-        directDocBtn.href = docUrl;
-        if (state.colle.fileData && state.colle.fileName) {
-          directDocBtn.setAttribute("download", state.colle.fileName);
-        } else {
-          directDocBtn.removeAttribute("download");
-        }
+        directDocBtn.href = normalizeUrl(state.colle.link) || "#";
         directDocBtn.style.display = "inline-flex";
       } else {
         directDocBtn.style.display = "none";
@@ -855,6 +935,24 @@
 
       document.getElementById("annale1").value = state.annales[0] || "";
       document.getElementById("annale2").value = state.annales[1] || "";
+      document.getElementById("annale1Label").value = state.annalesLabels[0] || "";
+      document.getElementById("annale2Label").value = state.annalesLabels[1] || "";
+
+      applyAnnaleLink(
+        document.getElementById("openAnnale1"),
+        document.getElementById("labelAnnale1Text"),
+        state.annales[0],
+        state.annalesLabels[0],
+        "Annale 1"
+      );
+      applyAnnaleLink(
+        document.getElementById("openAnnale2"),
+        document.getElementById("labelAnnale2Text"),
+        state.annales[1],
+        state.annalesLabels[1],
+        "Annale 2"
+      );
+
       document.getElementById("infosText").value = state.infos || "";
 
       const edtImg = document.getElementById("edtDisplay");
@@ -956,7 +1054,7 @@
         linkInput.placeholder = "Lien du dossier / Drive / PDF (https://...)";
         linkInput.value = sub.link || "";
         linkInput.addEventListener("change", () => {
-          sub.link = linkInput.value.trim();
+          sub.link = normalizeUrl(linkInput.value);
           saveState();
           renderSubfoldersList();
         });
@@ -975,9 +1073,9 @@
         if (sub.link) {
           const openLink = document.createElement("a");
           openLink.className = "link-btn";
-          openLink.href = sub.link;
+          openLink.href = normalizeUrl(sub.link);
           openLink.target = "_blank";
-          openLink.rel = "noopener";
+          openLink.rel = "noopener noreferrer";
           openLink.textContent = "Ouvrir le lien →";
           box.append(openLink);
         }
@@ -1032,9 +1130,13 @@
 
     const logoInput = document.getElementById("logoFileInput");
     const edtInput = document.getElementById("edtFileInput");
+    const colleInput = document.getElementById("colleFileInput");
+    const jsonInput = document.getElementById("jsonFileInput");
+
     document.getElementById("menuLogoBtn").addEventListener("click", () => logoInput.click());
     document.getElementById("pickEdtBtn").addEventListener("click", () => edtInput.click());
     document.getElementById("menuEdtBtn").addEventListener("click", () => edtInput.click());
+    document.getElementById("pickColleFileBtn").addEventListener("click", () => colleInput.click());
     document.getElementById("refreshCloudBtn").addEventListener("click", () => pullCloudState(true));
 
     logoInput.addEventListener("change", e => {
@@ -1051,54 +1153,41 @@
       });
     });
 
-    document.getElementById("openColleBtn").addEventListener("click", () => {
-      const url = state.colle.fileData || state.colle.link;
-      if (url) {
-        window.open(url, "_blank", "noopener");
-      } else {
-        showView("colle");
-      }
+    colleInput.addEventListener("change", e => {
+      readFileAsDataURL(e.target.files[0], (dataUrl, fileName) => {
+        pendingColleFile = { fileData: dataUrl, fileName };
+        document.getElementById("colleFileName").textContent = fileName + " (prêt à enregistrer)";
+      });
     });
 
+    document.getElementById("openColleBtn").addEventListener("click", openColleDocument);
     document.getElementById("editColleBtn").addEventListener("click", () => showView("colle"));
 
-    const colleFileInput = document.getElementById("colleFileInput");
-    document.getElementById("pickColleFileBtn").addEventListener("click", () => colleFileInput.click());
-    colleFileInput.addEventListener("change", e => {
-      readFileAsDataURL(e.target.files[0], (dataUrl, name) => {
-        state.colle.fileData = dataUrl;
-        state.colle.fileName = name;
-        document.getElementById("colleFileName").textContent = name;
-      });
+    document.getElementById("directOpenColleDoc").addEventListener("click", e => {
+      if (state.colle.fileData) {
+        e.preventDefault();
+        openColleDocument();
+      }
     });
 
     document.getElementById("saveColleBtn").addEventListener("click", () => {
       state.colle.title = document.getElementById("colleTitle").value.trim();
-      state.colle.link = document.getElementById("colleLink").value.trim();
+      state.colle.link = normalizeUrl(document.getElementById("colleLink").value);
+      if (pendingColleFile) {
+        state.colle.fileData = pendingColleFile.fileData;
+        state.colle.fileName = pendingColleFile.fileName;
+        pendingColleFile = null;
+      }
       saveState();
-      showView(null);
-    });
-
-    document.getElementById("addSubfolderBtn").addEventListener("click", () => {
-      const name = prompt("Nom du sous-dossier (ex. : Chapitre 1, TD, TP...) :");
-      if (!name || !name.trim()) return;
-      const list = getActiveSubfoldersArray();
-      list.push({
-        id: Date.now().toString(),
-        name: name.trim(),
-        link: "",
-        note: ""
-      });
-      saveState();
-      renderSubfoldersList();
+      alert("Programme de colle enregistré.");
     });
 
     document.getElementById("addCustomFolderBtn").addEventListener("click", () => {
-      const title = prompt("Nom du nouveau dossier :");
-      if (!title || !title.trim()) return;
+      const name = prompt("Nom du nouveau dossier :");
+      if (!name || !name.trim()) return;
       state.customFolders.push({
-        id: Date.now().toString(),
-        title: title.trim(),
+        id: "folder_" + Date.now(),
+        title: name.trim(),
         subfolders: []
       });
       saveState();
@@ -1106,45 +1195,61 @@
 
     document.getElementById("deleteCustomFolderBtn").addEventListener("click", () => {
       if (!activeDetailContext || activeDetailContext.type !== "custom") return;
+      if (!confirm("Supprimer ce dossier personnalisé ?")) return;
       state.customFolders = state.customFolders.filter(f => f.id !== activeDetailContext.id);
+      activeDetailContext = null;
       saveState();
       showView(null);
+    });
+
+    document.getElementById("addSubfolderBtn").addEventListener("click", () => {
+      const name = prompt("Nom du sous-dossier (ex. Chapitre 1, TD, TP) :");
+      if (!name || !name.trim()) return;
+      const list = getActiveSubfoldersArray();
+      list.push({ name: name.trim(), link: "", note: "" });
+      saveState();
+      renderSubfoldersList();
     });
 
     document.getElementById("saveAnnalesBtn").addEventListener("click", () => {
       state.annales = [
-        document.getElementById("annale1").value.trim(),
-        document.getElementById("annale2").value.trim()
+        normalizeUrl(document.getElementById("annale1").value),
+        normalizeUrl(document.getElementById("annale2").value)
+      ];
+      state.annalesLabels = [
+        document.getElementById("annale1Label").value.trim(),
+        document.getElementById("annale2Label").value.trim()
       ];
       saveState();
-      showView(null);
+      alert("Liens d'annales enregistrés.");
     });
 
     document.getElementById("saveAgendaBtn").addEventListener("click", () => {
-      document.querySelectorAll(".agenda-table textarea").forEach(ta => {
-        state.agenda[ta.dataset.week][Number(ta.dataset.idx)] = ta.value;
+      document.querySelectorAll("#view-agenda textarea[data-week]").forEach(ta => {
+        const week = ta.dataset.week;
+        const idx = Number(ta.dataset.idx);
+        state.agenda[week][idx] = ta.value;
       });
       saveState();
-      showView(null);
+      alert("Agenda enregistré.");
     });
 
     document.getElementById("saveInfosBtn").addEventListener("click", () => {
       state.infos = document.getElementById("infosText").value;
       saveState();
-      showView(null);
+      alert("Infos enregistrées.");
     });
 
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "pcsi2-donnees.json";
+      a.download = "pcsi2-espace-classe.json";
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
     });
 
-    const jsonInput = document.getElementById("jsonFileInput");
     document.getElementById("importJsonBtn").addEventListener("click", () => jsonInput.click());
     jsonInput.addEventListener("change", e => {
       const file = e.target.files[0];
@@ -1152,10 +1257,10 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const imported = JSON.parse(reader.result);
-          state = normalizeState(imported);
+          state = normalizeState(JSON.parse(reader.result));
           saveState();
-          alert("Données PCSI 2 importées et synchronisées !");
+          renderAgendaTables();
+          alert("Données importées avec succès.");
         } catch {
           alert("Fichier JSON invalide.");
         }
@@ -1163,8 +1268,8 @@
       reader.readAsText(file);
     });
 
-    renderAgendaTables();
     render();
+    renderAgendaTables();
     pullCloudState(false);
   </script>
 </body>
