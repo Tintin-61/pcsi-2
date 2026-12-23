@@ -277,15 +277,6 @@
 
     textarea { min-height: 75px; resize: vertical; }
 
-    .section-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--muted);
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
     .subfolder-box, .link-card {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -311,18 +302,6 @@
       background: var(--card-2);
       border-color: var(--gold-soft);
       padding: 11px 14px;
-    }
-
-    .subfolder-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .subfolder-head strong {
-      color: var(--gold);
-      font-size: 14px;
     }
 
     .annales-links {
@@ -450,7 +429,6 @@
 </head>
 <body>
   <div class="app">
-    <!-- EN-TÊTE -->
     <div class="topbar">
       <div class="brand">
         <button class="logo-btn" id="logoBtn" title="Afficher le logo PCSI 2">P2</button>
@@ -466,7 +444,6 @@
       </div>
     </div>
 
-    <!-- PROGRAMME DE COLLE -->
     <div class="colle-card">
       <div style="min-width:0;">
         <div class="colle-label">Programme de colle</div>
@@ -478,7 +455,6 @@
       </div>
     </div>
 
-    <!-- NAVIGATION PRINCIPALE -->
     <div class="nav-list" id="homeNav">
       <button class="nav-card" data-view="cours">
         <div>
@@ -516,7 +492,6 @@
       <button class="add-folder-btn" id="addCustomFolderBtn">+ Ajouter un dossier</button>
     </div>
 
-    <!-- VUE EDT -->
     <section class="panel" id="view-edt">
       <div class="panel-header">
         <h2>Emploi du temps (EDT)</h2>
@@ -529,7 +504,6 @@
       <p class="hint" id="edtEmptyHint">Aucune image EDT chargée pour l'instant.</p>
     </section>
 
-    <!-- VUE COLLE -->
     <section class="panel" id="view-colle">
       <div class="panel-header">
         <h2>Programme de colle (Document)</h2>
@@ -540,11 +514,11 @@
         <input id="colleTitle" type="text" placeholder="Ex. : Programme de colle — Semaine 12" />
       </div>
       <div class="field">
-        <label for="colleLink">Lien vers le document (Google Drive, PDF en ligne, etc.)</label>
-        <input id="colleLink" type="text" placeholder="https://..." />
+        <label for="colleLink">Lien vers le document</label>
+        <input id="colleLink" type="text" placeholder="https://tintin-61.github.io/pcsi-2/IMG-20261120-WA0000.jpg" />
       </div>
       <div class="field">
-        <label>Ou importer un fichier document / image depuis l'appareil</label>
+        <label>Ou importer un fichier depuis l'appareil</label>
         <div class="row-actions">
           <button id="pickColleFileBtn">Choisir un fichier (PDF, image, doc...)</button>
           <span class="hint" id="colleFileName">Aucun fichier importé</span>
@@ -556,7 +530,6 @@
       </div>
     </section>
 
-    <!-- VUE COURS -->
     <section class="panel" id="view-cours">
       <div class="panel-header">
         <h2>Cours (6 matières)</h2>
@@ -566,7 +539,6 @@
       <div id="matieresButtons" class="nav-list"></div>
     </section>
 
-    <!-- VUE DÉTAIL D'UNE MATIÈRE, D'UN SOUS-DOSSIER OU D'UN DOSSIER PERSO -->
     <section class="panel" id="view-folder-detail">
       <div class="panel-header">
         <h2 id="folderDetailTitle">Matière</h2>
@@ -575,25 +547,20 @@
           <button id="backFromDetailBtn">Retour</button>
         </div>
       </div>
-
       <div class="breadcrumb" id="folderBreadcrumb"></div>
-
       <div class="row-actions">
         <button class="btn-gold" id="addSubfolderBtn">Nouveau sous-dossier</button>
         <button id="addLinkBtn">Nouveau lien</button>
       </div>
-
       <div id="subfoldersContainer"></div>
       <div id="linksContainer"></div>
     </section>
 
-    <!-- VUE ANNALES -->
     <section class="panel" id="view-annales">
       <div class="panel-header">
         <h2>Annales</h2>
         <button data-back>Retour</button>
       </div>
-
       <div class="annales-links">
         <a id="openAnnale1" class="link-btn annale-open-btn is-disabled" href="#" target="_blank" rel="noopener noreferrer">
           <span id="labelAnnale1Text">Annale 1</span>
@@ -604,7 +571,6 @@
           <span>Ouvrir ↗</span>
         </a>
       </div>
-
       <div class="field">
         <label for="annale1Label">Titre lien 1 (optionnel)</label>
         <input id="annale1Label" type="text" placeholder="Ex. : Sujets concours" />
@@ -624,45 +590,32 @@
       <button class="btn-gold" id="saveAnnalesBtn">Enregistrer</button>
     </section>
 
-    <!-- VUE AGENDA -->
     <section class="panel" id="view-agenda">
       <div class="panel-header">
         <h2>Agenda (Lundi → Samedi)</h2>
         <button data-back>Retour</button>
       </div>
-
       <strong style="color:var(--gold);font-size:14px;">Semaine 1</strong>
       <div class="table-wrap">
         <table class="agenda-table">
           <thead>
-            <tr>
-              <th>Lundi</th><th>Mardi</th><th>Mercredi</th><th>Jeudi</th><th>Vendredi</th><th>Samedi</th>
-            </tr>
+            <tr><th>Lundi</th><th>Mardi</th><th>Mercredi</th><th>Jeudi</th><th>Vendredi</th><th>Samedi</th></tr>
           </thead>
-          <tbody>
-            <tr id="agendaRow1"></tr>
-          </tbody>
+          <tbody><tr id="agendaRow1"></tr></tbody>
         </table>
       </div>
-
       <strong style="color:var(--gold);font-size:14px;">Semaine 2</strong>
       <div class="table-wrap">
         <table class="agenda-table">
           <thead>
-            <tr>
-              <th>Lundi</th><th>Mardi</th><th>Mercredi</th><th>Jeudi</th><th>Vendredi</th><th>Samedi</th>
-            </tr>
+            <tr><th>Lundi</th><th>Mardi</th><th>Mercredi</th><th>Jeudi</th><th>Vendredi</th><th>Samedi</th></tr>
           </thead>
-          <tbody>
-            <tr id="agendaRow2"></tr>
-          </tbody>
+          <tbody><tr id="agendaRow2"></tr></tbody>
         </table>
       </div>
-
       <button class="btn-gold" id="saveAgendaBtn">Enregistrer l'agenda</button>
     </section>
 
-    <!-- VUE INFOS -->
     <section class="panel" id="view-infos">
       <div class="panel-header">
         <h2>Infos générales</h2>
@@ -675,7 +628,6 @@
       <button class="btn-gold" id="saveInfosBtn">Enregistrer</button>
     </section>
 
-    <!-- VUE MENU -->
     <section class="panel" id="view-menu">
       <div class="panel-header">
         <h2>Menu & Réglages</h2>
@@ -695,7 +647,6 @@
     </section>
   </div>
 
-  <!-- MODALE LOGO -->
   <div class="modal-backdrop" id="logoModal">
     <div class="modal-top">
       <strong style="color:var(--gold);font-size:16px;">Logo PCSI 2</strong>
@@ -704,7 +655,6 @@
     <div class="modal-circle-preview" id="logoModalPreview">P2</div>
   </div>
 
-  <!-- INPUTS FICHIERS CACHÉS -->
   <input type="file" id="logoFileInput" accept="image/*" style="display:none;" />
   <input type="file" id="edtFileInput" accept="image/*" style="display:none;" />
   <input type="file" id="colleFileInput" accept="*/*" style="display:none;" />
@@ -724,38 +674,24 @@
     ];
     const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
 
+    function slugKey(str) {
+      return String(str || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
     function createEmptyNode(title = "") {
-      return {
-        title,
-        folders: [],
-        links: []
-      };
+      return { title, folders: [], links: [] };
     }
 
     const defaultState = {
+      updatedAt: 0,
       logo: "",
       edt: "",
-      colle: {
-        title: "",
-        link: "",
-        fileData: "",
-        fileName: ""
-      },
-      cours: {
-        "Mathématiques": createEmptyNode("Mathématiques"),
-        "Physique": createEmptyNode("Physique"),
-        "Chimie": createEmptyNode("Chimie"),
-        "Informatique": createEmptyNode("Informatique"),
-        "Sciences Industrielles": createEmptyNode("Sciences Industrielles"),
-        "Lettres / Langues": createEmptyNode("Lettres / Langues")
-      },
+      colle: { title: "", link: "", fileData: "", fileName: "" },
+      cours: Object.fromEntries(MATIERES.map(m => [m, createEmptyNode(m)])),
       customFolders: [],
       annales: ["", ""],
       annalesLabels: ["", ""],
-      agenda: {
-        s1: ["", "", "", "", "", ""],
-        s2: ["", "", "", "", "", ""]
-      },
+      agenda: { s1: ["", "", "", "", "", ""], s2: ["", "", "", "", "", ""] },
       infos: ""
     };
 
@@ -771,73 +707,41 @@
     }
 
     function normalizeFolderNode(node, fallbackTitle = "") {
-      if (Array.isArray(node)) {
-        const convertedFolders = [];
-        const convertedLinks = [];
-        node.forEach(item => {
-          if (!item || typeof item !== "object") return;
-          if (item.link || item.note) {
-            convertedLinks.push({
-              id: item.id || "link_" + Math.random().toString(36).slice(2, 8),
-              title: item.name || item.title || "Lien",
-              url: item.link || item.url || "",
-              note: item.note || ""
-            });
-          } else if (item.name || item.title) {
-            convertedFolders.push(normalizeFolderNode(item, item.name || item.title));
-          }
-        });
-        return { title: fallbackTitle, folders: convertedFolders, links: convertedLinks };
-      }
-
-      if (!node || typeof node !== "object") {
-        return createEmptyNode(fallbackTitle);
-      }
-
+      if (!node || typeof node !== "object") return createEmptyNode(fallbackTitle);
       const out = {
         id: node.id || undefined,
         title: String(node.title || node.name || fallbackTitle || ""),
         folders: [],
         links: []
       };
-
-      const rawFolders = Array.isArray(node.folders)
-        ? node.folders
-        : Array.isArray(node.subfolders)
-          ? node.subfolders
-          : [];
-
+      const rawFolders = Array.isArray(node.folders) ? node.folders : Array.isArray(node.subfolders) ? node.subfolders : [];
       rawFolders.forEach(sub => {
-        if (!sub || typeof sub !== "object") return;
-        const hasNestedStructure = Array.isArray(sub.folders) || Array.isArray(sub.subfolders) || Array.isArray(sub.links);
-        if (hasNestedStructure) {
+        if (sub && typeof sub === "object") {
           out.folders.push(normalizeFolderNode(sub, sub.title || sub.name || "Sous-dossier"));
-        } else {
-          const child = createEmptyNode(sub.name || sub.title || "Sous-dossier");
-          if (sub.link || sub.url || sub.note) {
-            child.links.push({
-              id: "link_" + Math.random().toString(36).slice(2, 8),
-              title: sub.name || sub.title || "Lien",
-              url: sub.link || sub.url || "",
-              note: sub.note || ""
-            });
-          }
-          out.folders.push(child);
         }
       });
-
       const rawLinks = Array.isArray(node.links) ? node.links : [];
       rawLinks.forEach(lnk => {
-        if (!lnk || typeof lnk !== "object") return;
-        out.links.push({
-          id: lnk.id || "link_" + Math.random().toString(36).slice(2, 8),
-          title: String(lnk.title || lnk.name || "Lien"),
-          url: String(lnk.url || lnk.link || ""),
-          note: String(lnk.note || "")
-        });
+        if (lnk && typeof lnk === "object") {
+          out.links.push({
+            id: lnk.id || "link_" + Math.random().toString(36).slice(2, 8),
+            title: String(lnk.title || lnk.name || "Lien"),
+            url: String(lnk.url || lnk.link || ""),
+            note: String(lnk.note || "")
+          });
+        }
       });
-
       return out;
+    }
+
+    function findCoursMatch(rawCours, mat) {
+      if (!rawCours || typeof rawCours !== "object") return null;
+      if (rawCours[mat]) return rawCours[mat];
+      const target = slugKey(mat);
+      for (const [k, v] of Object.entries(rawCours)) {
+        if (slugKey(k) === target) return v;
+      }
+      return null;
     }
 
     function normalizeState(parsed) {
@@ -846,23 +750,21 @@
       const merged = {
         ...base,
         ...parsed,
+        updatedAt: Number(parsed.updatedAt) || 0,
         colle: { ...base.colle, ...(parsed.colle || {}) },
         cours: {},
         agenda: { ...base.agenda, ...(parsed.agenda || {}) }
       };
-
       const rawCours = parsed.cours && typeof parsed.cours === "object" ? parsed.cours : {};
       MATIERES.forEach(mat => {
-        merged.cours[mat] = normalizeFolderNode(rawCours[mat], mat);
+        merged.cours[mat] = normalizeFolderNode(findCoursMatch(rawCours, mat), mat);
       });
-
       const rawCustom = Array.isArray(parsed.customFolders) ? parsed.customFolders : [];
       merged.customFolders = rawCustom.map((f, i) => {
         const node = normalizeFolderNode(f, f && (f.title || f.name) ? (f.title || f.name) : "Dossier " + (i + 1));
         node.id = (f && f.id) || "folder_" + Date.now() + "_" + i;
         return node;
       });
-
       if (!Array.isArray(merged.annales)) merged.annales = ["", ""];
       if (!Array.isArray(merged.annalesLabels)) merged.annalesLabels = ["", ""];
       if (!Array.isArray(merged.agenda.s1)) merged.agenda.s1 = ["", "", "", "", "", ""];
@@ -871,9 +773,9 @@
     }
 
     let state = loadLocalState();
-    // folderPath = { rootType: "matiere" | "custom", rootKey: string, subIndices: number[] }
     let activeFolderPath = null;
     let pendingColleFile = null;
+    let isPushing = false;
 
     function setSyncStatus(text) {
       const el = document.getElementById("syncStatus");
@@ -883,8 +785,7 @@
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return cloneDefault();
-        return normalizeState(JSON.parse(raw));
+        return raw ? normalizeState(JSON.parse(raw)) : cloneDefault();
       } catch {
         return cloneDefault();
       }
@@ -896,27 +797,29 @@
       if (Array.isArray(val)) return val.map(item => sanitizeFirebaseData(item));
       const cleanObj = {};
       for (const [k, v] of Object.entries(val)) {
-        let safeKey = String(k).replace(/[$#\[\]\/\.]/g, "_").trim();
-        if (!safeKey) safeKey = "_empty";
+        let safeKey = String(k).replace(/[$#\[\]\/\.]/g, "_").trim() || "_empty";
         cleanObj[safeKey] = sanitizeFirebaseData(v);
       }
       return cleanObj;
     }
 
     async function pushCloudState() {
+      if (isPushing) return;
+      isPushing = true;
       setSyncStatus("Envoi Firebase...");
       try {
-        const payload = JSON.stringify(sanitizeFirebaseData(state));
         const res = await fetch(FIREBASE_URL, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: payload
+          body: JSON.stringify(sanitizeFirebaseData(state))
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
         setSyncStatus("Partagé Firebase ✓");
       } catch (err) {
         console.error("Firebase push failed:", err);
         setSyncStatus("Local only (hors ligne / VPN)");
+      } finally {
+        isPushing = false;
       }
     }
 
@@ -927,17 +830,21 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         if (data && typeof data === "object") {
-          state = normalizeState(data);
+          const remote = normalizeState(data);
+          if (!showAlertOnSuccess && state.updatedAt > remote.updatedAt) {
+            setSyncStatus("Copie locale plus récente");
+            await pushCloudState();
+            return;
+          }
+          state = remote;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           render();
           renderAgendaTables();
-          if (activeFolderPath) {
-            if (!getFolderNodeAtPath(activeFolderPath)) {
-              activeFolderPath = null;
-              showView(null);
-            } else {
-              renderFolderDetail();
-            }
+          if (activeFolderPath && !getFolderNodeAtPath(activeFolderPath)) {
+            activeFolderPath = null;
+            showView(null);
+          } else if (activeFolderPath) {
+            renderFolderDetail();
           }
           setSyncStatus("Partagé Firebase ✓");
           if (showAlertOnSuccess) alert("Données de la classe actualisées depuis Firebase !");
@@ -952,10 +859,11 @@
     }
 
     function saveState() {
+      state.updatedAt = Date.now();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch {
-        alert("Mémoire locale pleine : utilisez un lien web pour les très gros PDF ou une image plus légère.");
+        alert("Mémoire locale pleine : utilisez un lien web pour les gros fichiers.");
       }
       render();
       pushCloudState();
@@ -963,10 +871,7 @@
 
     function showView(viewId) {
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      if (viewId) {
-        const el = document.getElementById("view-" + viewId);
-        if (el) el.classList.add("active");
-      }
+      if (viewId) document.getElementById("view-" + viewId)?.classList.add("active");
     }
 
     function countTreeItems(node) {
@@ -974,26 +879,22 @@
       let folders = (node.folders || []).length;
       let links = (node.links || []).length;
       (node.folders || []).forEach(sub => {
-        const childCounts = countTreeItems(sub);
-        folders += childCounts.folders;
-        links += childCounts.links;
+        const c = countTreeItems(sub);
+        folders += c.folders;
+        links += c.links;
       });
       return { folders, links };
     }
 
     function getFolderNodeAtPath(path, depth = path ? path.subIndices.length : 0) {
       if (!path) return null;
-      let node = null;
-      if (path.rootType === "matiere") {
-        node = state.cours[path.rootKey];
-      } else {
-        node = state.customFolders.find(f => f.id === path.rootKey);
-      }
+      let node = path.rootType === "matiere"
+        ? state.cours[path.rootKey]
+        : state.customFolders.find(f => f.id === path.rootKey);
       if (!node) return null;
       for (let i = 0; i < depth; i++) {
-        const idx = path.subIndices[i];
-        if (!Array.isArray(node.folders) || !node.folders[idx]) return null;
-        node = node.folders[idx];
+        node = node.folders?.[path.subIndices[i]];
+        if (!node) return null;
       }
       return node;
     }
@@ -1001,8 +902,7 @@
     function dataUrlToBlobUrl(dataUrl) {
       const parts = dataUrl.split(",");
       if (parts.length < 2) return null;
-      const mimeMatch = parts[0].match(/data:([^;]+);base64/);
-      const mime = mimeMatch ? mimeMatch[1] : "application/octet-stream";
+      const mime = parts[0].match(/data:([^;]+);base64/)?.[1] || "application/octet-stream";
       const binary = atob(parts[1]);
       const arr = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i++) arr[i] = binary.charCodeAt(i);
@@ -1019,23 +919,15 @@
         }
       }
       const url = normalizeUrl(state.colle.link);
-      if (url) {
-        window.open(url, "_blank", "noopener,noreferrer");
-      } else {
-        showView("colle");
-      }
+      if (url) window.open(url, "_blank", "noopener,noreferrer");
+      else showView("colle");
     }
 
     function applyAnnaleLink(anchorEl, labelEl, rawUrl, customLabel, fallbackLabel) {
       const url = normalizeUrl(rawUrl);
       labelEl.textContent = (customLabel || "").trim() || fallbackLabel;
-      if (url) {
-        anchorEl.href = url;
-        anchorEl.classList.remove("is-disabled");
-      } else {
-        anchorEl.href = "#";
-        anchorEl.classList.add("is-disabled");
-      }
+      anchorEl.href = url || "#";
+      anchorEl.classList.toggle("is-disabled", !url);
     }
 
     function render() {
@@ -1049,41 +941,33 @@
         logoModalPreview.textContent = "P2";
       }
 
-      const colleLabel = state.colle.title || state.colle.fileName || state.colle.link || "Aucun document renseigné";
-      document.getElementById("collePreview").textContent = colleLabel;
+      document.getElementById("collePreview").textContent =
+        state.colle.title || state.colle.fileName || state.colle.link || "Aucun document renseigné";
       document.getElementById("colleTitle").value = state.colle.title || "";
       document.getElementById("colleLink").value = state.colle.link || "";
       document.getElementById("colleFileName").textContent = state.colle.fileName || "Aucun fichier importé";
 
       const directDocBtn = document.getElementById("directOpenColleDoc");
       const docUrl = normalizeUrl(state.colle.link) || state.colle.fileData;
-      if (docUrl) {
-        directDocBtn.href = normalizeUrl(state.colle.link) || "#";
-        directDocBtn.style.display = "inline-flex";
-      } else {
-        directDocBtn.style.display = "none";
-      }
+      directDocBtn.style.display = docUrl ? "inline-flex" : "none";
+      directDocBtn.href = normalizeUrl(state.colle.link) || "#";
 
       const matieresDiv = document.getElementById("matieresButtons");
       matieresDiv.innerHTML = "";
-      let totalFolders = 0;
-      let totalLinks = 0;
+      let totalFolders = 0, totalLinks = 0;
       MATIERES.forEach(mat => {
-        const node = state.cours[mat] || createEmptyNode(mat);
-        const counts = countTreeItems(node);
+        const counts = countTreeItems(state.cours[mat]);
         totalFolders += counts.folders;
         totalLinks += counts.links;
         const btn = document.createElement("button");
         btn.className = "nav-card";
-        btn.innerHTML = `
-          <div>
-            <div class="nav-title">${mat}</div>
-            <div class="nav-sub">${counts.folders} sous-dossier(s) • ${counts.links} lien(s)</div>
-          </div>
-          <span>→</span>
-        `;
-        btn.addEventListener("click", () => openFolderPath({ rootType: "matiere", rootKey: mat, subIndices: [] }));
-        matieresDiv.append(btn);
+        btn.innerHTML = `<div><div class="nav-title">${mat}</div><div class="nav-sub">${counts.folders} sous-dossier(s) • ${counts.links} lien(s)</div></div><span>→</span>`;
+        btn.onclick = () => {
+          activeFolderPath = { rootType: "matiere", rootKey: mat, subIndices: [] };
+          renderFolderDetail();
+          showView("folder-detail");
+        };
+        matieresDiv.appendChild(btn);
       });
       document.getElementById("coursCount").textContent =
         `6 matières • ${totalFolders} sous-dossier(s) • ${totalLinks} lien(s)`;
@@ -1094,38 +978,14 @@
         const counts = countTreeItems(folder);
         const btn = document.createElement("button");
         btn.className = "nav-card";
-        btn.innerHTML = `
-          <div>
-            <div class="nav-title">${escapeHtml(folder.title)}</div>
-            <div class="nav-sub">${counts.folders} sous-dossier(s) • ${counts.links} lien(s)</div>
-          </div>
-          <span>→</span>
-        `;
-        btn.addEventListener("click", () => openFolderPath({ rootType: "custom", rootKey: folder.id, subIndices: [] }));
-        customNav.append(btn);
+        btn.innerHTML = `<div><div class="nav-title">${folder.title}</div><div class="nav-sub">${counts.folders} sous-dossier(s) • ${counts.links} lien(s)</div></div><span>→</span>`;
+        btn.onclick = () => {
+          activeFolderPath = { rootType: "custom", rootKey: folder.id, subIndices: [] };
+          renderFolderDetail();
+          showView("folder-detail");
+        };
+        customNav.appendChild(btn);
       });
-
-      document.getElementById("annale1").value = state.annales[0] || "";
-      document.getElementById("annale2").value = state.annales[1] || "";
-      document.getElementById("annale1Label").value = state.annalesLabels[0] || "";
-      document.getElementById("annale2Label").value = state.annalesLabels[1] || "";
-
-      applyAnnaleLink(
-        document.getElementById("openAnnale1"),
-        document.getElementById("labelAnnale1Text"),
-        state.annales[0],
-        state.annalesLabels[0],
-        "Annale 1"
-      );
-      applyAnnaleLink(
-        document.getElementById("openAnnale2"),
-        document.getElementById("labelAnnale2Text"),
-        state.annales[1],
-        state.annalesLabels[1],
-        "Annale 2"
-      );
-
-      document.getElementById("infosText").value = state.infos || "";
 
       const edtImg = document.getElementById("edtDisplay");
       const edtHint = document.getElementById("edtEmptyHint");
@@ -1137,419 +997,241 @@
         edtImg.style.display = "none";
         edtHint.style.display = "block";
       }
-    }
 
-    function renderAgendaTables() {
-      const row1 = document.getElementById("agendaRow1");
-      const row2 = document.getElementById("agendaRow2");
-      row1.innerHTML = "";
-      row2.innerHTML = "";
+      applyAnnaleLink(document.getElementById("openAnnale1"), document.getElementById("labelAnnale1Text"), state.annales[0], state.annalesLabels[0], "Annale 1");
+      applyAnnaleLink(document.getElementById("openAnnale2"), document.getElementById("labelAnnale2Text"), state.annales[1], state.annalesLabels[1], "Annale 2");
+      document.getElementById("annale1Label").value = state.annalesLabels[0] || "";
+      document.getElementById("annale1").value = state.annales[0] || "";
+      document.getElementById("annale2Label").value = state.annalesLabels[1] || "";
+      document.getElementById("annale2").value = state.annales[1] || "";
+      document.getElementById("infosText").value = state.infos || "";
 
-      JOURS.forEach((jour, idx) => {
-        const td1 = document.createElement("td");
-        const ta1 = document.createElement("textarea");
-        ta1.placeholder = jour + "...";
-        ta1.value = state.agenda.s1[idx] || "";
-        ta1.dataset.week = "s1";
-        ta1.dataset.idx = idx;
-        td1.append(ta1);
-        row1.append(td1);
-
-        const td2 = document.createElement("td");
-        const ta2 = document.createElement("textarea");
-        ta2.placeholder = jour + "...";
-        ta2.value = state.agenda.s2[idx] || "";
-        ta2.dataset.week = "s2";
-        ta2.dataset.idx = idx;
-        td2.append(ta2);
-        row2.append(td2);
-      });
-    }
-
-    function openFolderPath(path) {
-      activeFolderPath = {
-        rootType: path.rootType,
-        rootKey: path.rootKey,
-        subIndices: [...path.subIndices]
-      };
-      renderFolderDetail();
-      showView("folder-detail");
-    }
-
-    function renderBreadcrumb(node) {
-      const bc = document.getElementById("folderBreadcrumb");
-      bc.innerHTML = "";
-      const rootNode = getFolderNodeAtPath(activeFolderPath, 0);
-      if (!rootNode) return;
-
-      const rootBtn = document.createElement("button");
-      rootBtn.className = "crumb-btn";
-      rootBtn.textContent = rootNode.title || activeFolderPath.rootKey;
-      rootBtn.addEventListener("click", () => {
-        activeFolderPath.subIndices = [];
+      if (activeFolderPath && document.getElementById("view-folder-detail").classList.contains("active")) {
         renderFolderDetail();
-      });
-      bc.append(rootBtn);
-
-      for (let i = 0; i < activeFolderPath.subIndices.length; i++) {
-        const sep = document.createElement("span");
-        sep.textContent = "/";
-        bc.append(sep);
-
-        const subNode = getFolderNodeAtPath(activeFolderPath, i + 1);
-        if (!subNode) break;
-        const btn = document.createElement("button");
-        btn.className = "crumb-btn";
-        btn.textContent = subNode.title || "Sous-dossier";
-        const targetLen = i + 1;
-        btn.addEventListener("click", () => {
-          activeFolderPath.subIndices = activeFolderPath.subIndices.slice(0, targetLen);
-          renderFolderDetail();
-        });
-        bc.append(btn);
       }
     }
 
     function renderFolderDetail() {
       const node = getFolderNodeAtPath(activeFolderPath);
-      if (!node) return showView(null);
-
+      if (!node) return;
       document.getElementById("folderDetailTitle").textContent = node.title || "Dossier";
-
       const delBtn = document.getElementById("deleteCustomFolderBtn");
-      const isRootCustom = activeFolderPath.rootType === "custom" && activeFolderPath.subIndices.length === 0;
-      delBtn.style.display = isRootCustom ? "inline-flex" : "none";
+      delBtn.style.display = (activeFolderPath.rootType === "custom" && activeFolderPath.subIndices.length === 0) ? "inline-flex" : "none";
 
-      renderBreadcrumb(node);
+      const crumb = document.getElementById("folderBreadcrumb");
+      crumb.innerHTML = "";
+      const rootNode = getFolderNodeAtPath(activeFolderPath, 0);
+      const rootBtn = document.createElement("button");
+      rootBtn.className = "crumb-btn";
+      rootBtn.textContent = rootNode?.title || "Racine";
+      rootBtn.onclick = () => { activeFolderPath.subIndices = []; renderFolderDetail(); };
+      crumb.appendChild(rootBtn);
 
-      const foldersContainer = document.getElementById("subfoldersContainer");
-      const linksContainer = document.getElementById("linksContainer");
-      foldersContainer.innerHTML = "";
-      linksContainer.innerHTML = "";
-
-      const folders = node.folders || [];
-      const links = node.links || [];
-
-      if (folders.length > 0) {
-        const lbl = document.createElement("div");
-        lbl.className = "section-label";
-        lbl.textContent = "Sous-dossiers";
-        foldersContainer.append(lbl);
-
-        folders.forEach((sub, idx) => {
-          const counts = countTreeItems(sub);
-          const row = document.createElement("div");
-          row.className = "subfolder-row";
-
-          const openBtn = document.createElement("button");
-          openBtn.className = "link-btn folder-open-btn";
-          openBtn.innerHTML = `
-            <span>📁 ${escapeHtml(sub.title || "Sous-dossier")}</span>
-            <span class="hint">${counts.folders} dos. • ${counts.links} lien(s) →</span>
-          `;
-          openBtn.addEventListener("click", () => {
-            openFolderPath({
-              rootType: activeFolderPath.rootType,
-              rootKey: activeFolderPath.rootKey,
-              subIndices: [...activeFolderPath.subIndices, idx]
-            });
-          });
-
-          const delSub = document.createElement("button");
-          delSub.className = "btn-danger";
-          delSub.textContent = "Supprimer";
-          delSub.addEventListener("click", () => {
-            if (!confirm(`Supprimer le sous-dossier « ${sub.title || "Sous-dossier"} » ?`)) return;
-            folders.splice(idx, 1);
-            saveState();
-            renderFolderDetail();
-          });
-
-          row.append(openBtn, delSub);
-          foldersContainer.append(row);
-        });
-      }
-
-      if (links.length > 0) {
-        const lbl = document.createElement("div");
-        lbl.className = "section-label";
-        lbl.textContent = "Liens";
-        linksContainer.append(lbl);
-
-        links.forEach((lnk, idx) => {
-          const card = document.createElement("div");
-          card.className = "link-card";
-
-          const head = document.createElement("div");
-          head.className = "subfolder-head";
-          head.innerHTML = `<strong>🔗 ${escapeHtml(lnk.title || "Lien")}</strong>`;
-
-          const delLink = document.createElement("button");
-          delLink.className = "btn-danger";
-          delLink.textContent = "Supprimer";
-          delLink.addEventListener("click", () => {
-            links.splice(idx, 1);
-            saveState();
-            renderFolderDetail();
-          });
-          head.append(delLink);
-
-          const titleInput = document.createElement("input");
-          titleInput.type = "text";
-          titleInput.placeholder = "Titre du lien (ex. Chapitre 3, TD 1...)";
-          titleInput.value = lnk.title || "";
-          titleInput.addEventListener("change", () => {
-            lnk.title = titleInput.value.trim() || "Lien";
-            saveState();
-          });
-
-          const urlInput = document.createElement("input");
-          urlInput.type = "text";
-          urlInput.placeholder = "URL (https://...)";
-          urlInput.value = lnk.url || "";
-          urlInput.addEventListener("change", () => {
-            lnk.url = normalizeUrl(urlInput.value);
-            saveState();
-            renderFolderDetail();
-          });
-
-          const noteInput = document.createElement("input");
-          noteInput.type = "text";
-          noteInput.placeholder = "Note rapide (optionnel)";
-          noteInput.value = lnk.note || "";
-          noteInput.addEventListener("change", () => {
-            lnk.note = noteInput.value;
-            saveState();
-          });
-
-          card.append(head, titleInput, urlInput, noteInput);
-
-          const cleanUrl = normalizeUrl(lnk.url);
-          if (cleanUrl) {
-            const openA = document.createElement("a");
-            openA.className = "link-btn";
-            openA.href = cleanUrl;
-            openA.target = "_blank";
-            openA.rel = "noopener noreferrer";
-            openA.textContent = "Ouvrir le lien →";
-            card.append(openA);
-          }
-
-          linksContainer.append(card);
-        });
-      }
-
-      if (folders.length === 0 && links.length === 0) {
-        foldersContainer.innerHTML = `<p class="hint">Ce dossier est vide. Utilisez « Nouveau sous-dossier » ou « Nouveau lien ».</p>`;
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
-
-    function readFileAsDataURL(file, callback) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => callback(reader.result, file.name);
-      reader.readAsDataURL(file);
-    }
-
-    document.querySelectorAll(".nav-card[data-view]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        if (btn.dataset.view === "agenda") renderAgendaTables();
-        showView(btn.dataset.view);
+      activeFolderPath.subIndices.forEach((_, idx) => {
+        const subNode = getFolderNodeAtPath(activeFolderPath, idx + 1);
+        crumb.appendChild(document.createTextNode(" / "));
+        const b = document.createElement("button");
+        b.className = "crumb-btn";
+        b.textContent = subNode?.title || "Sous-dossier";
+        b.onclick = () => { activeFolderPath.subIndices = activeFolderPath.subIndices.slice(0, idx + 1); renderFolderDetail(); };
+        crumb.appendChild(b);
       });
-    });
 
-    document.querySelectorAll("[data-back]").forEach(btn => {
-      btn.addEventListener("click", () => showView(null));
-    });
+      const subBox = document.getElementById("subfoldersContainer");
+      subBox.innerHTML = "";
+      (node.folders || []).forEach((sub, idx) => {
+        const counts = countTreeItems(sub);
+        const row = document.createElement("div");
+        row.className = "subfolder-box";
+        row.innerHTML = `<div class="subfolder-row"><button class="folder-open-btn"><span>📁 ${sub.title}</span><span>${counts.folders} dos. • ${counts.links} lien(s) →</span></button><button class="btn-danger">Supprimer</button></div>`;
+        row.querySelector(".folder-open-btn").onclick = () => { activeFolderPath.subIndices.push(idx); renderFolderDetail(); };
+        row.querySelector(".btn-danger").onclick = () => {
+          if (!confirm(`Supprimer le sous-dossier « ${sub.title} » ?`)) return;
+          node.folders.splice(idx, 1);
+          saveState();
+        };
+        subBox.appendChild(row);
+      });
 
-    document.getElementById("backFromDetailBtn").addEventListener("click", () => {
-      if (!activeFolderPath) return showView(null);
-      if (activeFolderPath.subIndices.length > 0) {
+      const linksBox = document.getElementById("linksContainer");
+      linksBox.innerHTML = "";
+      (node.links || []).forEach((lnk, idx) => {
+        const card = document.createElement("div");
+        card.className = "link-card";
+        const safeUrl = normalizeUrl(lnk.url);
+        card.innerHTML = `<strong>${lnk.title || "Lien"}</strong>${lnk.note ? `<p class="hint">${lnk.note}</p>` : ""}<div class="row-actions">${safeUrl ? `<a class="link-btn btn-gold" href="${safeUrl}" target="_blank" rel="noopener noreferrer">Ouvrir ↗</a>` : ""}<button class="btn-danger">Supprimer</button></div>`;
+        card.querySelector(".btn-danger").onclick = () => { node.links.splice(idx, 1); saveState(); };
+        linksBox.appendChild(card);
+      });
+    }
+
+    function renderAgendaTables() {
+      ["s1", "s2"].forEach((key, i) => {
+        const row = document.getElementById("agendaRow" + (i + 1));
+        row.innerHTML = "";
+        JOURS.forEach((jour, j) => {
+          const td = document.createElement("td");
+          const ta = document.createElement("textarea");
+          ta.dataset.week = key;
+          ta.dataset.day = j;
+          ta.placeholder = jour + "...";
+          ta.value = state.agenda[key]?.[j] || "";
+          td.appendChild(ta);
+          row.appendChild(td);
+        });
+      });
+    }
+
+    document.querySelectorAll("[data-view]").forEach(btn => {
+      btn.onclick = () => {
+        const view = btn.dataset.view;
+        if (view === "agenda") renderAgendaTables();
+        showView(view);
+      };
+    });
+    document.querySelectorAll("[data-back]").forEach(btn => { btn.onclick = () => showView(null); });
+    document.getElementById("menuBtn").onclick = () => showView("menu");
+    document.getElementById("edtBtn").onclick = () => showView("edt");
+    document.getElementById("editColleBtn").onclick = () => showView("colle");
+    document.getElementById("openColleBtn").onclick = openColleDocument;
+    document.getElementById("logoBtn").onclick = () => document.getElementById("logoModal").classList.add("open");
+    document.getElementById("closeLogoModalBtn").onclick = () => document.getElementById("logoModal").classList.remove("open");
+
+    document.getElementById("backFromDetailBtn").onclick = () => {
+      if (activeFolderPath && activeFolderPath.subIndices.length > 0) {
         activeFolderPath.subIndices.pop();
         renderFolderDetail();
-      } else if (activeFolderPath.rootType === "matiere") {
-        activeFolderPath = null;
-        showView("cours");
       } else {
+        const wasMatiere = activeFolderPath?.rootType === "matiere";
         activeFolderPath = null;
-        showView(null);
+        showView(wasMatiere ? "cours" : null);
       }
-    });
+    };
 
-    document.getElementById("menuBtn").addEventListener("click", () => showView("menu"));
-    document.getElementById("edtBtn").addEventListener("click", () => showView("edt"));
-
-    const logoModal = document.getElementById("logoModal");
-    document.getElementById("logoBtn").addEventListener("click", () => logoModal.classList.add("open"));
-    document.getElementById("closeLogoModalBtn").addEventListener("click", () => logoModal.classList.remove("open"));
-    logoModal.addEventListener("click", e => {
-      if (e.target === logoModal) logoModal.classList.remove("open");
-    });
-
-    const logoInput = document.getElementById("logoFileInput");
-    const edtInput = document.getElementById("edtFileInput");
-    const colleInput = document.getElementById("colleFileInput");
-    const jsonInput = document.getElementById("jsonFileInput");
-
-    document.getElementById("menuLogoBtn").addEventListener("click", () => logoInput.click());
-    document.getElementById("pickEdtBtn").addEventListener("click", () => edtInput.click());
-    document.getElementById("menuEdtBtn").addEventListener("click", () => edtInput.click());
-    document.getElementById("pickColleFileBtn").addEventListener("click", () => colleInput.click());
-    document.getElementById("refreshCloudBtn").addEventListener("click", () => pullCloudState(true));
-
-    logoInput.addEventListener("change", e => {
-      readFileAsDataURL(e.target.files[0], dataUrl => {
-        state.logo = dataUrl;
-        saveState();
-      });
-    });
-
-    edtInput.addEventListener("change", e => {
-      readFileAsDataURL(e.target.files[0], dataUrl => {
-        state.edt = dataUrl;
-        saveState();
-      });
-    });
-
-    colleInput.addEventListener("change", e => {
-      readFileAsDataURL(e.target.files[0], (dataUrl, fileName) => {
-        pendingColleFile = { fileData: dataUrl, fileName };
-        document.getElementById("colleFileName").textContent = fileName + " (prêt à enregistrer)";
-      });
-    });
-
-    document.getElementById("openColleBtn").addEventListener("click", openColleDocument);
-    document.getElementById("editColleBtn").addEventListener("click", () => showView("colle"));
-
-    document.getElementById("directOpenColleDoc").addEventListener("click", e => {
-      if (state.colle.fileData) {
-        e.preventDefault();
-        openColleDocument();
-      }
-    });
-
-    document.getElementById("saveColleBtn").addEventListener("click", () => {
-      state.colle.title = document.getElementById("colleTitle").value.trim();
-      state.colle.link = normalizeUrl(document.getElementById("colleLink").value);
-      if (pendingColleFile) {
-        state.colle.fileData = pendingColleFile.fileData;
-        state.colle.fileName = pendingColleFile.fileName;
-        pendingColleFile = null;
-      }
+    document.getElementById("addCustomFolderBtn").onclick = () => {
+      const title = prompt("Nom du nouveau dossier :");
+      if (!title || !title.trim()) return;
+      state.customFolders.push({ id: "folder_" + Date.now(), title: title.trim(), folders: [], links: [] });
       saveState();
-      alert("Programme de colle enregistré.");
-    });
+    };
 
-    document.getElementById("addCustomFolderBtn").addEventListener("click", () => {
-      const name = prompt("Nom du nouveau dossier :");
-      if (!name || !name.trim()) return;
-      state.customFolders.push({
-        id: "folder_" + Date.now(),
-        title: name.trim(),
-        folders: [],
-        links: []
-      });
-      saveState();
-    });
-
-    document.getElementById("deleteCustomFolderBtn").addEventListener("click", () => {
+    document.getElementById("deleteCustomFolderBtn").onclick = () => {
       if (!activeFolderPath || activeFolderPath.rootType !== "custom") return;
-      if (!confirm("Supprimer ce dossier personnalisé ?")) return;
-      state.customFolders = state.customFolders.filter(f => f.id !== activeFolderPath.rootKey);
+      const idx = state.customFolders.findIndex(f => f.id === activeFolderPath.rootKey);
+      if (idx === -1) return;
+      if (!confirm(`Supprimer le dossier « ${state.customFolders[idx].title} » ?`)) return;
+      state.customFolders.splice(idx, 1);
       activeFolderPath = null;
       saveState();
       showView(null);
-    });
+    };
 
-    document.getElementById("addSubfolderBtn").addEventListener("click", () => {
+    document.getElementById("addSubfolderBtn").onclick = () => {
       const node = getFolderNodeAtPath(activeFolderPath);
       if (!node) return;
-      const name = prompt("Nom du nouveau sous-dossier (ex. Chapitre 1, TD, TP) :");
+      const name = prompt("Nom du sous-dossier :");
       if (!name || !name.trim()) return;
       node.folders.push(createEmptyNode(name.trim()));
       saveState();
-      renderFolderDetail();
-    });
+    };
 
-    document.getElementById("addLinkBtn").addEventListener("click", () => {
+    document.getElementById("addLinkBtn").onclick = () => {
       const node = getFolderNodeAtPath(activeFolderPath);
       if (!node) return;
-      const title = prompt("Titre du nouveau lien (optionnel) :") || "Lien";
-      const rawUrl = prompt("URL du lien (https://...) :") || "";
-      node.links.push({
-        id: "link_" + Date.now(),
-        title: title.trim() || "Lien",
-        url: normalizeUrl(rawUrl),
-        note: ""
+      const title = prompt("Titre du lien :");
+      if (!title || !title.trim()) return;
+      const url = prompt("URL (ex. https://tintin-61.github.io/pcsi-2/IMG-20261120-WA0000.jpg) :");
+      if (!url || !url.trim()) return;
+      const note = prompt("Note courte (optionnel) :") || "";
+      node.links.push({ id: "link_" + Date.now(), title: title.trim(), url: url.trim(), note: note.trim() });
+      saveState();
+    };
+
+    document.getElementById("pickColleFileBtn").onclick = () => document.getElementById("colleFileInput").click();
+    document.getElementById("colleFileInput").onchange = e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingColleFile = { name: file.name, dataUrl: reader.result };
+        document.getElementById("colleFileName").textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById("saveColleBtn").onclick = () => {
+      state.colle.title = document.getElementById("colleTitle").value.trim();
+      state.colle.link = document.getElementById("colleLink").value.trim();
+      if (pendingColleFile) {
+        state.colle.fileName = pendingColleFile.name;
+        state.colle.fileData = pendingColleFile.dataUrl;
+        pendingColleFile = null;
+      }
+      saveState();
+      alert("Programme de colle enregistré !");
+    };
+
+    document.getElementById("saveAnnalesBtn").onclick = () => {
+      state.annalesLabels = [document.getElementById("annale1Label").value.trim(), document.getElementById("annale2Label").value.trim()];
+      state.annales = [document.getElementById("annale1").value.trim(), document.getElementById("annale2").value.trim()];
+      saveState();
+      alert("Annales enregistrées !");
+    };
+
+    document.getElementById("saveAgendaBtn").onclick = () => {
+      document.querySelectorAll("#view-agenda textarea").forEach(ta => {
+        state.agenda[ta.dataset.week][Number(ta.dataset.day)] = ta.value;
       });
       saveState();
-      renderFolderDetail();
-    });
+      alert("Agenda enregistré !");
+    };
 
-    document.getElementById("saveAnnalesBtn").addEventListener("click", () => {
-      state.annales = [
-        normalizeUrl(document.getElementById("annale1").value),
-        normalizeUrl(document.getElementById("annale2").value)
-      ];
-      state.annalesLabels = [
-        document.getElementById("annale1Label").value.trim(),
-        document.getElementById("annale2Label").value.trim()
-      ];
-      saveState();
-      alert("Liens d'annales enregistrés.");
-    });
-
-    document.getElementById("saveAgendaBtn").addEventListener("click", () => {
-      document.querySelectorAll("#view-agenda textarea[data-week]").forEach(ta => {
-        const week = ta.dataset.week;
-        const idx = Number(ta.dataset.idx);
-        state.agenda[week][idx] = ta.value;
-      });
-      saveState();
-      alert("Agenda enregistré.");
-    });
-
-    document.getElementById("saveInfosBtn").addEventListener("click", () => {
+    document.getElementById("saveInfosBtn").onclick = () => {
       state.infos = document.getElementById("infosText").value;
       saveState();
-      alert("Infos enregistrées.");
-    });
+      alert("Infos générales enregistrées !");
+    };
 
-    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+    function bindImagePicker(btnId, inputId, field) {
+      document.getElementById(btnId).onclick = () => document.getElementById(inputId).click();
+      document.getElementById(inputId).onchange = e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => { state[field] = reader.result; saveState(); };
+        reader.readAsDataURL(file);
+      };
+    }
+    bindImagePicker("pickEdtBtn", "edtFileInput", "edt");
+    bindImagePicker("menuEdtBtn", "edtFileInput", "edt");
+    bindImagePicker("menuLogoBtn", "logoFileInput", "logo");
+
+    document.getElementById("refreshCloudBtn").onclick = () => pullCloudState(true);
+    document.getElementById("exportJsonBtn").onclick = () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = "pcsi2-espace-classe.json";
       a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-    });
-
-    document.getElementById("importJsonBtn").addEventListener("click", () => jsonInput.click());
-    jsonInput.addEventListener("change", e => {
-      const file = e.target.files[0];
+      URL.revokeObjectURL(url);
+    };
+    document.getElementById("importJsonBtn").onclick = () => document.getElementById("jsonFileInput").click();
+    document.getElementById("jsonFileInput").onchange = e => {
+      const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           state = normalizeState(JSON.parse(reader.result));
           saveState();
-          renderAgendaTables();
-          alert("Données importées avec succès.");
+          alert("Données importées !");
         } catch {
           alert("Fichier JSON invalide.");
         }
       };
       reader.readAsText(file);
-    });
+    };
 
     render();
     renderAgendaTables();
